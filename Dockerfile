@@ -1,4 +1,4 @@
-# One image for the API, the dashboard and the tests. CPU only by default.
+# One image for the API and the tests. CPU only by default.
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -16,16 +16,14 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY visionhub ./visionhub
 COPY usecases ./usecases
-COPY dashboard ./dashboard
 COPY tests ./tests
 COPY conftest.py ./
-COPY .streamlit ./.streamlit
 
-# Extras to install: "dashboard,dev" by default. A team that needs a real model can
-# build with e.g.  docker compose build --build-arg EXTRAS=dashboard,dev,workstation
-ARG EXTRAS=dashboard,dev
+# Extras to install: "dev" by default. A team that needs a real model can
+# build with e.g.  docker compose build --build-arg EXTRAS=dev,workstation
+ARG EXTRAS=dev
 # Editable install: the source folders mounted by docker-compose are used directly.
 RUN pip install -e ".[${EXTRAS}]"
 
-EXPOSE 8000 8501
+EXPOSE 8000
 CMD ["uvicorn", "visionhub.api:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -40,7 +40,7 @@ data_train/
 
 # --- Frontend ---
 node_modules/
-frontend/dist/
+archive/frontend/dist/
 .env.local
 .env.*.local
 

@@ -1,8 +1,9 @@
-# Demo:   docker compose up --build        -> dashboard http://localhost:8501, API http://localhost:8000/docs
+# API:    docker compose up --build        -> API http://localhost:8000/docs
+# (the ARGOS demo itself is started with demo\start.ps1: see README.md)
 # Tests:  docker compose run --rm tests
 #
 # Ports are bound to 127.0.0.1 only: nothing is exposed on the network by default.
-# Host ports come from API_PORT / DASHBOARD_PORT (in .env) if the defaults are taken.
+# Host port comes from API_PORT (in .env) if the default is taken.
 # Source folders are mounted: after editing code, run  docker compose restart api
 
 x-app: &app
@@ -15,7 +16,6 @@ x-app: &app
   volumes:
     - ./visionhub:/app/visionhub
     - ./usecases:/app/usecases
-    - ./dashboard:/app/dashboard
     - ./tests:/app/tests
     - ./conftest.py:/app/conftest.py
     - ./data:/app/data            # for SOURCE=folder / SOURCE=video (SOURCE_PATH=data/...)
@@ -38,17 +38,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
-
-  dashboard:
-    <<: *app
-    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --server.port 8501
-    environment:
-      API_URL: http://api:8000
-    ports:
-      - "127.0.0.1:${DASHBOARD_PORT:-8501}:8501"
-    depends_on:
-      api:
-        condition: service_healthy
 
   tests:
     <<: *app
