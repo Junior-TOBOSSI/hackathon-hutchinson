@@ -4,9 +4,9 @@
     python -m visionhub.integration.export --check   # fail if a file is out of date (CI)
 
 Outputs:
-- frontend/openapi/edge.openapi.json       OpenAPI of the Edge API (historical + /production)
-- frontend/openapi/contracts.openapi.json  JSON Schemas of the integration contracts
-- frontend/src/mocks/fixtures/**.json      validated synthetic fixtures (mock mode)
+- docs/api/edge.openapi.json       OpenAPI of the Edge API (historical + /production)
+- docs/api/contracts.openapi.json  JSON Schemas of the integration contracts
+- docs/api/fixtures/**.json        validated synthetic examples of every contract
 - mlops/examples/model-package.example.json
 """
 
@@ -28,7 +28,7 @@ from visionhub.integration import core_api, edge_events, mlops, vision
 from visionhub.integration.fixtures import build_fixtures, package
 
 ROOT = Path(__file__).resolve().parents[2]
-FRONTEND = ROOT / "frontend"
+API_DOCS = ROOT / "docs" / "api"  # delivered API reference (was frontend/, now archived)
 
 CONTRACT_MODELS = [
     edge_events.EdgeEvent,
@@ -84,8 +84,8 @@ def contracts_openapi() -> dict:
 
 def artifacts() -> dict[Path, str]:
     files = {
-        FRONTEND / "openapi" / "edge.openapi.json": dumps(edge_openapi()),
-        FRONTEND / "openapi" / "contracts.openapi.json": dumps(contracts_openapi()),
+        API_DOCS / "edge.openapi.json": dumps(edge_openapi()),
+        API_DOCS / "contracts.openapi.json": dumps(contracts_openapi()),
         ROOT / "mlops" / "examples" / "model-package.example.json": dumps(
             package(UseCase.QUALITY).model_dump(mode="json")
         ),
@@ -93,7 +93,7 @@ def artifacts() -> dict[Path, str]:
     for name, (kind, value) in build_fixtures().items():
         adapter = TypeAdapter(kind)
         data = adapter.dump_python(adapter.validate_python(value), mode="json")
-        files[FRONTEND / "src" / "mocks" / "fixtures" / f"{name}.json"] = dumps(data)
+        files[API_DOCS / "fixtures" / f"{name}.json"] = dumps(data)
     return files
 
 
