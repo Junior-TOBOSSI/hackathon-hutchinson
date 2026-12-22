@@ -1,6 +1,6 @@
 """Quality analyzer for part 702: OK / NOK classification of the quality camera photo.
 
-The model comes from the ``quality`` branch (archive/kit_integration_qualite702, model
+The model comes from the ``quality`` branch (Quality group's qualite702 kit, model
 ``qualite702 v1``): a YOLO26n classifier (Ultralytics) with 3 classes
 NOK_DOUBLE (more than one seal in the groove), NOK_SANS (no seal), OK (one seal).
 

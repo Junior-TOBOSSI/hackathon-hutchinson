@@ -28,7 +28,7 @@ from visionhub.integration import core_api, edge_events, mlops, vision
 from visionhub.integration.fixtures import build_fixtures, package
 
 ROOT = Path(__file__).resolve().parents[2]
-API_DOCS = ROOT / "docs" / "api"  # delivered API reference (was frontend/, now archived)
+API_DOCS = ROOT / "docs" / "api"  # delivered API reference
 
 CONTRACT_MODELS = [
     edge_events.EdgeEvent,

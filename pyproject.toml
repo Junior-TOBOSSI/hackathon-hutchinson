@@ -40,8 +40,7 @@ testpaths = ["tests", "usecases"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-# archive/: earlier prototypes and kits kept for traceability, not loaded by the platform
-extend-exclude = ["usecases/*/notebooks", "archive", "mlops/pipelines/*/kit"]
+extend-exclude = ["usecases/*/notebooks", "mlops/pipelines/*/kit"]
 
 [tool.ruff.format]
 # Do not reformat code snippets inside documentation.

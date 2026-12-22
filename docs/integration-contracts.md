@@ -215,7 +215,7 @@ Légende : ✅ implémenté · 🛠️ à développer · 🧪 simulé.
 
 ## 6. Frontend
 
-`argos-ui/` : l'interface React (Vite, TypeScript) des écrans Opérateur, Superviseur et AI Leader. Le premier prototype (`frontend/`, types générés depuis les OpenAPI) est conservé dans `archive/frontend/`.
+`argos-ui/` : l'interface React (Vite, TypeScript) des écrans Opérateur, Superviseur et AI Leader.
 
 ## 7. Ce qui reste du ressort de l'intégration (Edge/Core)
 

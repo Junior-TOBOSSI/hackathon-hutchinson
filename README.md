@@ -196,7 +196,6 @@ mlops/               espace AI Leader : jeux de données, entraînements, regist
 data/                photos, vidéos et poids des modèles (Git LFS), voir data/README.md
 docs/                architecture, contrats, référence des API, guide Databricks
 tests/               tests du socle, dont le test de contrat des modèles
-archive/             prototypes et notes de travail du hackathon, conservés pour traçabilité
 ```
 
 ---

@@ -13,7 +13,6 @@
 | `usecases/safety/tests/test_station_issues.py` | 17 tests de la traduction vers ARGOS |
 | `usecases/safety/notebooks/` | Préparation des données, entraînement, évaluation, aperçu webcam (outils, hors plateforme) |
 | `usecases/safety/notebooks/safety_demo.py` | Démo locale : webcam + vrai modèle -> écran opérateur argos-ui (flux vidéo floutée, production simulée) |
-| `archive/notes-equipe/usecases/safety/AGENTS.md` | Journal du groupe : décisions prises et questions ouvertes |
 
 Les tests de contrat (`tests/test_contract.py`) passent avec le faux analyseur et avec le vrai.
 
@@ -91,28 +90,6 @@ station_live["checks"].update(station_checks(station_live["issues"]))
 **Délai d'affichage et anti-spam** : l'analyse prend ~0,1 s par image et le lissage ~0,5 s (à 4 images/s). argos-ui interroge le serveur toutes les **2 s**, volontairement, pour ne pas faire clignoter les alertes : on garde ce réglage. L'image caméra peut être un flux MJPEG (adresse fixe dans `frontSnapshotUrl`), fluide quel que soit ce rafraîchissement. Délai total d'une alerte : 1 à 3 s.
 
 **Image affichée (si ARGOS montre la caméra)** : pixelliser les visages **avant** tout encodage, avec `analyzer.last_privacy` (visages, têtes, personnes dès 0,10 de confiance) et non `last_detections` (0,25, réservé aux règles). Aucune image ne doit être enregistrée.
-
-## 4 bis. Écran opérateur (argos-ui) : patch proposé
-
-`usecases/safety/archive/notes-equipe/usecases/safety/argos-ui-operateur.patch` contient les modifications de l'écran opérateur testées en démo. Il s'applique sur la branche `interface` : `git apply usecases/safety/archive/notes-equipe/usecases/safety/argos-ui-operateur.patch`. À relire et valider par l'équipe interface avant de l'appliquer.
-
-| Changement | Fichiers |
-|---|---|
-| Jauge du shift : une seule barre (verte dans les temps, rouge en retard), heures en dessous, sans trait ni légende | `components/charts.tsx` |
-| Revérification d'une pièce KO : bouton « Revérifier la pièce », confirmation, pièce requalifiée OK et tracée (`POST /stations/{id}/parts/{n}/requalify`) | `pages/Operateur.tsx`, `api/client.ts`, `api/types.ts` (`PartResult.requalified`) |
-| État des EPI du poste, champ facultatif `safetyPpe` (casque, lunettes, gants, chaussures) | `api/types.ts`, `api/mock.ts` |
-| Démo locale seulement : bouton « simuler une pièce NOK », visible quand le modèle qualité est « simulé » | `pages/Operateur.tsx`, `api/client.ts` |
-| Graphique « Production de la cellule » : corrigé pour un shift qui passe minuit (shift C, 21 h → 5 h : axe 21 h … 5 h, plus de courbe qui repart en arrière) | `components/charts.tsx` |
-| Team leader : postes en **cartes** (une par poste : sécurité OK/NOK, rythme, pièces OK, pièces NOK ; fond et contour selon l'état), détail au clic (avancement, alertes en cours, écran du poste, historique) ; champ poste : taper **ou choisir dans une liste** | `pages/TeamLeader.tsx` |
-| Vocabulaire : **NOK** au lieu de KO dans tous les textes affichés (la valeur technique `verdict: 'KO'` ne change pas) | `pages/*.tsx`, `components/*`, `api/mock.ts` |
-| Historique d'un poste : tout sur le **shift en cours** (plus de « shift B », « 13 h → 21 h », « depuis 15 h », « moyenne 1,7 % » écrits en dur), 3 cases sans doublon (production, NOK, sécurité), une seule liste des événements ; champs facultatifs `shift` et `elapsedMin` dans `StationDetail` | `pages/PosteDetail.tsx`, `api/types.ts` |
-| Team leader : onglet **Sécurité** (événements du shift, postes concernés, alertes en cours, temps moyen de retour au vert, détail par EPI et par poste, jamais par personne) ; route `GET /cells/{id}/safety` (`CellSafety`) | `pages/TeamLeader.tsx`, `api/client.ts`, `api/types.ts`, `api/mock.ts` |
-| Animations courtes : bandeau d'alerte qui glisse, chiffres qui défilent, carte qui repasse au vert (« ✓ Revenu conforme »), carte rouge qui pulse ; coupées si l'utilisateur réduit les animations | `components/ui.tsx`, `pages/*.tsx`, `theme.css` |
-| Démo locale seulement : sélecteur de vue « Opérateur | Team leader » (sans se déconnecter), visible en mode démo ou avec `VITE_DEMO_VIEWS=true` | `App.tsx`, `vite-env.d.ts` |
-
-Côté serveur, la démo `notebooks/safety_demo.py` fournit ces routes, et aussi celles de la vue manager : vue de la cellule (`/cells/{id}/overview`, poste C3·P06 réel, les 11 autres simulés et signalés comme tels), alertes (problèmes Safety du poste, signalements de l'opérateur, pièces requalifiées à confirmer), acquittement, décision, historique du poste (`/stations/{id}/detail`, épisodes Safety réels du shift). Une photo de pièce NOK peut être placée dans `argos-ui/public/img/piece-nok.jpg` pour la démo : **image industrielle, à ne jamais versionner**.
-
-**Caméra masquée** : une main sur l'objectif (image sombre, uniforme, floue) signifie « personne au poste » ; les alertes Safety s'effacent et l'écran montre la pièce. Recommandation pour la production : alerter le team leader si la caméra reste masquée plus de 10 à 20 s.
 
 ## 5. Logique de décision (résumé)
 
