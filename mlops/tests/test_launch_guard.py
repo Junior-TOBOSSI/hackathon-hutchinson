@@ -1,5 +1,5 @@
 """DBX-08A security: ONE launch path for trainings (TrainingService.launch), every remote job
-behind HOVIS_TRAINING_REMOTE, every attempt journaled. No Databricks call is made."""
+behind ARGOS_TRAINING_REMOTE, every attempt journaled. No Databricks call is made."""
 
 from __future__ import annotations
 
@@ -20,20 +20,20 @@ from mlops.training import service as svc
 @pytest.fixture(autouse=True)
 def isolated_home(tmp_path, monkeypatch):
     monkeypatch.setattr(svc, "HOME", tmp_path)
-    monkeypatch.delenv("HOVIS_TRAINING_REMOTE", raising=False)
+    monkeypatch.delenv("ARGOS_TRAINING_REMOTE", raising=False)
 
 
 def test_training_jobs_are_never_triggered_directly_even_when_authorized(connector, monkeypatch):  # noqa: F811
-    monkeypatch.setenv("HOVIS_TRAINING_REMOTE", "1")
+    monkeypatch.setenv("ARGOS_TRAINING_REMOTE", "1")
     with pytest.raises(ForbiddenOperationError, match="training/launch"):
         connector.trigger_job("train-q")
     connector.w.jobs.run_now.assert_not_called()
 
 
 def test_other_jobs_need_the_lock_then_the_allow_list(connector, monkeypatch):  # noqa: F811
-    with pytest.raises(ForbiddenOperationError, match="HOVIS_TRAINING_REMOTE"):
+    with pytest.raises(ForbiddenOperationError, match="ARGOS_TRAINING_REMOTE"):
         connector.trigger_job("extra-job")
-    monkeypatch.setenv("HOVIS_TRAINING_REMOTE", "1")
+    monkeypatch.setenv("ARGOS_TRAINING_REMOTE", "1")
     with pytest.raises(ForbiddenOperationError, match="not triggerable"):
         connector.trigger_job("extra-job")
     connector.w.jobs.run_now.assert_not_called()
@@ -81,7 +81,7 @@ def test_every_launch_route_refuses_without_authorization(api, connector):  # no
 
 
 def test_legacy_route_is_connected_to_the_single_launch_path(api, connector, monkeypatch):  # noqa: F811
-    monkeypatch.setenv("HOVIS_TRAINING_REMOTE", "1")
+    monkeypatch.setenv("ARGOS_TRAINING_REMOTE", "1")
     assert api.post("/api/models/q/retrain").status_code == 422  # no implicit dataset choice
     from mlops.api.training_routes import service_for
 

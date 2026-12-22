@@ -23,7 +23,7 @@ Espace AI leader (cycle de vie des modèles, Ctrl+O dans l'interface) : son serv
 (mlops/, port 8040) démarre aussi, avec son propre environnement Python .venv-mlops
 (mlflow, databricks-sdk). Il lit l'espace Databricks de l'équipe : se connecter une fois
 avec  databricks auth login --profile ARGOS . Réglages locaux éventuels (jamais versionnés) :
-hovis.local.env à la racine, lignes CLE=VALEUR. -NoAiLeader : ne pas le démarrer.
+argos.local.env à la racine, lignes CLE=VALEUR. -NoAiLeader : ne pas le démarrer.
 
 -Workstations : le poste de travail vérifié par chaque poste actif, dans l'ordre
 (C3·P06, P01, ...), séparés par des virgules : machine_cell_variant, press_cell,
@@ -171,7 +171,7 @@ Start-Server "cellule C3 (8000)" $repo @{ ACTIVE_STATIONS = "$Stations"; PYTHONI
 if (-not $NoAiLeader) {
     if (Test-Path $mlopsPython) {
         $vars = @{ MLFLOW_DISABLE_AGENT_HINT = "1"; PYTHONIOENCODING = "utf-8" }
-        $localEnv = Join-Path $repo "hovis.local.env"  # réglages locaux (jamais versionnés)
+        $localEnv = Join-Path $repo "argos.local.env"  # réglages locaux (jamais versionnés)
         if (Test-Path $localEnv) {
             Get-Content $localEnv | Where-Object { $_ -match '^\s*[A-Z_][A-Z0-9_]*\s*=' } | ForEach-Object {
                 $key, $value = $_ -split '=', 2

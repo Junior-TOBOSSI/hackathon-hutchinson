@@ -373,7 +373,7 @@ def test_retraining_block_is_read_only(env, monkeypatch, tmp_path):
 
     store = RetrainingStore(tmp_path / "r.sqlite")
     monkeypatch.setattr(retraining_routes, "retraining_for", lambda c: NS(store=store))
-    monkeypatch.delenv("HOVIS_TRAINING_REMOTE", raising=False)
+    monkeypatch.delenv("ARGOS_TRAINING_REMOTE", raising=False)
     d = ov.build(c, "retraining")["data"]
     assert (
         d["active"] == 0

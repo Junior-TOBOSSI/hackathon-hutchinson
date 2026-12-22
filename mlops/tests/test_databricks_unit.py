@@ -150,7 +150,7 @@ def test_alias_guard_and_unknown_model(connector):
 
 
 def test_trigger_job_guards(connector, monkeypatch):
-    monkeypatch.setenv("HOVIS_TRAINING_REMOTE", "1")
+    monkeypatch.setenv("ARGOS_TRAINING_REMOTE", "1")
     with pytest.raises(ForbiddenOperationError):
         connector.trigger_job("other-job")
     with pytest.raises(ForbiddenOperationError):  # training job: TrainingService.launch only

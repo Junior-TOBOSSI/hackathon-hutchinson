@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { homeFor, useAuth } from '../auth';
-import { HovisLogo } from '../components/brand';
+import { ArgosLogo } from '../components/brand';
 import { Icon, ICONS } from '../components/ui';
 
 export default function Login() {
@@ -29,7 +29,7 @@ export default function Login() {
     <div style={{ minHeight: '100vh', background: 'var(--navy)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
       {/* Logo complet de la charte ARGOS (symbole | ARGOS + signature) sur fond marine. */}
       <div className="login-logo">
-        <HovisLogo size={96} tone="light" tagline />
+        <ArgosLogo size={96} tone="light" tagline />
       </div>
 
       <form onSubmit={submit} style={{ marginTop: 48, width: 530, maxWidth: '100%', background: '#fff', color: 'var(--ink)', borderRadius: 24, padding: '24px 30px', display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 24px 60px rgba(0, 0, 0, .35)' }}>

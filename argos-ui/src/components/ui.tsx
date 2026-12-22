@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
-import { HovisLogo } from './brand';
+import { ArgosLogo } from './brand';
 
 /* Icônes au trait (24×24). */
 export const ICONS = {
@@ -42,8 +42,8 @@ export function TopBar({ title, sub, right, onLogoClick }: { title: ReactNode; s
   return (
     <header className="topbar">
       {onLogoClick
-        ? <button onClick={onLogoClick} aria-label="ARGOS" style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'default', display: 'flex', alignItems: 'center' }}><HovisLogo size={36} tone="light" /></button>
-        : <HovisLogo size={36} tone="light" />}
+        ? <button onClick={onLogoClick} aria-label="ARGOS" style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'default', display: 'flex', alignItems: 'center' }}><ArgosLogo size={36} tone="light" /></button>
+        : <ArgosLogo size={36} tone="light" />}
       <span className="sep hide-mobile" />
       <span className="topbar-heading">
         <span className="cond topbar-title">{title}</span>

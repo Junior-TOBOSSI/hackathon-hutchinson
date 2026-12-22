@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Scenario } from '../api/mock';
-import { HovisLogo } from '../components/brand';
+import { ArgosLogo } from '../components/brand';
 import { Clock, Icon, ICONS, Loading } from '../components/ui';
 import { useApi } from '../hooks/useApi';
 
@@ -28,7 +28,7 @@ export default function PosteVoyants() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--navy)', color: '#fff', padding: '36px 48px', display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div className="row" style={{ gap: 16 }}>
-        <HovisLogo size={44} tone="light" />
+        <ArgosLogo size={44} tone="light" />
         <span className="cond" style={{ fontWeight: 700, fontSize: 40 }}>POSTE {live.stationId}</span>
         <span style={{ flex: 1 }} />
         <Clock iso={live.now} />

@@ -92,7 +92,7 @@ def test_vendored_kit_is_byte_identical_to_the_group_commit():
 def test_pipeline_is_executable_only_when_its_job_exists():
     q = spec("quality-industrial")
     assert not view(q, set()).executable
-    assert view(q, {"hovis-quality-industrial-training"}).executable
+    assert view(q, {"argos-quality-industrial-training"}).executable
     assert not view(q, None).executable
 
 
@@ -259,7 +259,7 @@ def test_candidate_registration_is_idempotent_and_never_promotes():
     client, mlflow = MagicMock(), MagicMock()
     client.search_model_versions.return_value = [SimpleNamespace(run_id="other", version="1")]
     mlflow.register_model.return_value = SimpleNamespace(version="2")
-    v = rp.register_candidate(client, mlflow, "m", "r1", "models:/x", {"hovis_candidate": "true"})
+    v = rp.register_candidate(client, mlflow, "m", "r1", "models:/x", {"argos_candidate": "true"})
     assert v.version == "2"
     client.search_model_versions.return_value = [SimpleNamespace(run_id="r1", version="2")]
     assert rp.register_candidate(client, mlflow, "m", "r1", "models:/x", {}).version == "2"
@@ -429,7 +429,7 @@ def test_catalogue_links_job_runs_mlflow_runs_and_versions_by_tags_only(tmp_path
 
 def test_launch_is_refused_without_authorization(tmp_path, monkeypatch):
     s, c = make_service(tmp_path)
-    monkeypatch.delenv("HOVIS_TRAINING_REMOTE", raising=False)
+    monkeypatch.delenv("ARGOS_TRAINING_REMOTE", raising=False)
     monkeypatch.setattr(
         s, "validate", lambda *a: SimpleNamespace(launchable=True, parameters={}, checks=[])
     )
@@ -444,7 +444,7 @@ def test_launch_is_idempotent_and_a_doubtful_answer_is_never_followed_by_a_new_r
     tmp_path, monkeypatch
 ):
     s, c = make_service(tmp_path)
-    monkeypatch.setenv("HOVIS_TRAINING_REMOTE", "1")
+    monkeypatch.setenv("ARGOS_TRAINING_REMOTE", "1")
     monkeypatch.setattr(
         s, "validate", lambda *a: SimpleNamespace(launchable=True, parameters={}, checks=[])
     )

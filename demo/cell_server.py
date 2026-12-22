@@ -9,7 +9,7 @@ It loads NO model: it forwards each station's requests to that station's own ser
 them. Cell C3 has 6 stations; the ``ACTIVE_STATIONS`` first ones of ``ORDER`` have a
 server, the others show "no activity" (status ARRET).
 
-Kept here, as in EPI's demo (usecases/safety/notebooks/hovis_demo.py, reused): login,
+Kept here, as in EPI's demo (usecases/safety/notebooks/safety_demo.py, reused): login,
 alerts taken in charge / closed (epi.ACK, epi.DONE), operator reports, station history.
 """
 
@@ -31,7 +31,7 @@ from fastapi.responses import StreamingResponse
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "usecases/safety/notebooks")]
 
-import hovis_demo as epi  # noqa: E402  EPI's demo: shift, alerts, team leader helpers
+import safety_demo as epi  # noqa: E402  EPI's demo: shift, alerts, team leader helpers
 
 log = logging.getLogger("cellule C3")
 CELL = [f"C3·P{i:02d}" for i in range(1, 7)]  # the team leader's 6 stations
@@ -40,7 +40,7 @@ N_ACTIVE = max(1, min(len(ORDER), int(os.environ.get("ACTIVE_STATIONS", "1"))))
 FIRST_PORT = int(os.environ.get("FIRST_STATION_PORT", "8001"))
 PORTS = {sid: FIRST_PORT + k for k, sid in enumerate(ORDER[:N_ACTIVE])}  # active stations
 CAMERA_STATION = ORDER[0]  # the station EPI's webcam watches (if its server has SAFETY=1)
-# AI leader backend (model lifecycle, feat/hovis-unified mlops/): every /api route this
+# AI leader backend (model lifecycle, feat/argos-unified mlops/): every /api route this
 # server does not know (/api/models/*, /api/mlops/*...) is forwarded to it.
 MLOPS_URL = os.environ.get("MLOPS_URL", "http://127.0.0.1:8040")
 
@@ -495,7 +495,7 @@ mlops = httpx.AsyncClient(base_url=MLOPS_URL, timeout=120)  # Databricks reads c
 KEPT_HEADERS = (
     "content-type",
     "cache-control",
-    "x-hovis-fetched-at",
+    "x-argos-fetched-at",
     "content-disposition",
     "x-content-type-options",
 )

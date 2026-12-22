@@ -80,7 +80,7 @@ def audit(source: Path) -> dict:
         if len({row["binary_label"] for row in rows if row["group"] == group}) > 1
     )
     return {
-        "schema_version": "hovis.quality-source-audit/1",
+        "schema_version": "argos.quality-source-audit/1",
         "dataset_id": "quality-industrial",
         "source_zip_sha256": source_hash,
         "source_zip": str(source.resolve()),

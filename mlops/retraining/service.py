@@ -253,7 +253,7 @@ class RetrainingService:
             GuardResult(
                 name="remote_lock",
                 ok=self.p.remote_enabled(),
-                detail="HOVIS_TRAINING_REMOTE=1"
+                detail="ARGOS_TRAINING_REMOTE=1"
                 if self.p.remote_enabled()
                 else "remote launches not authorized",
             )

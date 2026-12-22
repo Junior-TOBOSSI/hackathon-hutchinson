@@ -255,7 +255,7 @@ function Predictions({ run, d, filter, setFilter }: { run: MlRun; d: Detail; fil
 
 function Configuration({ d, run }: { d: Detail; run: MlRun }) {
   const nav = useTfParams();
-  const tags = Object.entries(run.tags).filter(([k]) => k.startsWith('hovis.') || k.startsWith('argos.') || k.startsWith('versions.') || k === 'python');
+  const tags = Object.entries(run.tags).filter(([k]) => k.startsWith('argos.') || k.startsWith('argos.') || k.startsWith('versions.') || k === 'python');
   const prepare = () => nav.set({ new: '1', pipeline: d.pipeline.id, dataset: d.row.dataset_id, dsversion: d.row.dataset_version, params: JSON.stringify(
     Object.fromEntries(d.pipeline.parameters.filter((p) => p.level !== 'imposed' && run.params[p.name] != null).map((p) => [p.name, p.type === 'str' ? run.params[p.name] : Number(run.params[p.name])]))) }, true);
   return <div className="col" style={{ gap: 12 }}>

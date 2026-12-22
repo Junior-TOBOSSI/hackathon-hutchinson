@@ -50,7 +50,7 @@ compute:
                 ultralytics==8.4.219, opencv-python==4.11.0.86, onnx==1.17.0, onnxruntime==1.20.1,
                 onnxslim==0.1.98, mlflow==3.18.0, pyyaml]
 job:
-  name: hovis-quality-industrial-training
+  name: argos-quality-industrial-training
   dataset_argument: null
   runs_root: ${RUNS_ROOT}
   code_root: ${RUNS_ROOT}/code

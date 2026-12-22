@@ -6,7 +6,7 @@ modification** depuis `f1680324858e9184a797e27bbb0b9432df468598` vers
 Engine n'a pas changé. Aucun modèle Workstation n'a été entraîné ou exécuté ici.
 
 L'audit local Quality (`python -m mlops.datasets_prep.quality_702 --zip
-C:\Users\GDYZ5751\Desktop\ARGOS_DATA\data_train\Dataset.zip`) produit un manifeste
+%USERPROFILE%\Desktop\ARGOS_DATA\data_train\Dataset.zip`) produit un manifeste
 de **source**, hors Git, dans `%USERPROFILE%\ARGOS_MLOPS_LOCAL\prep\quality-702\`.
 Il compte 839 JPG : 471 OK et 368 NOK, 29 rafales selon le seuil de 3 secondes du
 script scientifique, R05 = 51 NOK, zéro doublon exact. Il laisse chaque split

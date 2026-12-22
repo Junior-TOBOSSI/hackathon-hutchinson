@@ -1,7 +1,7 @@
 # INT-GLOBAL-01 — Branche unifiée HOVIS, audit et optimisation
 
 **Branche de référence :** `feat/hovis-unified`.
-**Worktree :** `C:\Users\GDYZ5751\Desktop\HOVIS_UNIFIED`.
+**Worktree :** `%USERPROFILE%\Desktop\HOVIS_UNIFIED`.
 
 Aucun push, aucun merge dans `main`. Aucune mutation Databricks.
 
@@ -160,7 +160,7 @@ Ces temps correspondent au coût réel des lectures Databricks.
 
 ## 5. Démarrage unique
 ```powershell
-cd C:\Users\GDYZ5751\Desktop\HOVIS_UNIFIED
+cd %USERPROFILE%\Desktop\HOVIS_UNIFIED
 powershell -ExecutionPolicy Bypass -File scripts\start_hovis_unified.ps1           # démarrer
 powershell -ExecutionPolicy Bypass -File scripts\start_hovis_unified.ps1 -Status   # état
 powershell -ExecutionPolicy Bypass -File scripts\start_hovis_unified.ps1 -Stop     # arrêter

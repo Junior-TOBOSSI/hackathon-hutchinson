@@ -7,12 +7,12 @@
 | Fichier | Rôle |
 |---|---|
 | `usecases/safety/yolo_analyzer.py` | Analyseur réel `YoloSafetyAnalyzer` (interface `Analyzer`, contrat `SafetyDetails` respecté) |
-| `usecases/safety/hovis.py` | Traduction d'un résultat Safety en problèmes ARGOS (`StationIssue` d'argos-ui) |
+| `usecases/safety/station_issues.py` | Traduction d'un résultat Safety en problèmes ARGOS (`StationIssue` d'argos-ui) |
 | `usecases/safety/config.yaml` | Réglages (modèles, EPI obligatoires, seuils, lissage). Le faux analyseur reste par défaut |
 | `usecases/safety/tests/test_yolo_logic.py` | 21 tests des règles métier, sans modèle |
-| `usecases/safety/tests/test_hovis.py` | 17 tests de la traduction vers ARGOS |
+| `usecases/safety/tests/test_station_issues.py` | 17 tests de la traduction vers ARGOS |
 | `usecases/safety/notebooks/` | Préparation des données, entraînement, évaluation, aperçu webcam (outils, hors plateforme) |
-| `usecases/safety/notebooks/hovis_demo.py` | Démo locale : webcam + vrai modèle -> écran opérateur argos-ui (flux vidéo floutée, production simulée) |
+| `usecases/safety/notebooks/safety_demo.py` | Démo locale : webcam + vrai modèle -> écran opérateur argos-ui (flux vidéo floutée, production simulée) |
 | `archive/notes-equipe/usecases/safety/AGENTS.md` | Journal du groupe : décisions prises et questions ouvertes |
 
 Les tests de contrat (`tests/test_contract.py`) passent avec le faux analyseur et avec le vrai.
@@ -50,7 +50,7 @@ Mesures : ~80 ms par image sur un ordinateur portable (modèle EPI + téléphone
 argos-ui attend, dans `StationLive.issues`, des objets `StationIssue` (`argos-ui/src/api/types.ts`). À l'endroit où `StationLive` est construit pour un poste :
 
 ```python
-from usecases.safety.hovis import StationIssueTracker
+from usecases.safety.station_issues import StationIssueTracker
 
 tracker = StationIssueTracker(station_id="C3·P06")   # un par poste, gardé en mémoire
 issues = tracker.update(safety_result,                # AnalysisResult du dernier passage
@@ -94,7 +94,7 @@ station_live["checks"].update(station_checks(station_live["issues"]))
 
 ## 4 bis. Écran opérateur (argos-ui) : patch proposé
 
-`usecases/safety/integration/argos-ui-operateur.patch` contient les modifications de l'écran opérateur testées en démo. Il s'applique sur la branche `interface` : `git apply usecases/safety/integration/argos-ui-operateur.patch`. À relire et valider par l'équipe interface avant de l'appliquer.
+`usecases/safety/archive/notes-equipe/usecases/safety/argos-ui-operateur.patch` contient les modifications de l'écran opérateur testées en démo. Il s'applique sur la branche `interface` : `git apply usecases/safety/archive/notes-equipe/usecases/safety/argos-ui-operateur.patch`. À relire et valider par l'équipe interface avant de l'appliquer.
 
 | Changement | Fichiers |
 |---|---|
@@ -110,7 +110,7 @@ station_live["checks"].update(station_checks(station_live["issues"]))
 | Animations courtes : bandeau d'alerte qui glisse, chiffres qui défilent, carte qui repasse au vert (« ✓ Revenu conforme »), carte rouge qui pulse ; coupées si l'utilisateur réduit les animations | `components/ui.tsx`, `pages/*.tsx`, `theme.css` |
 | Démo locale seulement : sélecteur de vue « Opérateur | Team leader » (sans se déconnecter), visible en mode démo ou avec `VITE_DEMO_VIEWS=true` | `App.tsx`, `vite-env.d.ts` |
 
-Côté serveur, la démo `notebooks/hovis_demo.py` fournit ces routes, et aussi celles de la vue manager : vue de la cellule (`/cells/{id}/overview`, poste C3·P06 réel, les 11 autres simulés et signalés comme tels), alertes (problèmes Safety du poste, signalements de l'opérateur, pièces requalifiées à confirmer), acquittement, décision, historique du poste (`/stations/{id}/detail`, épisodes Safety réels du shift). Une photo de pièce NOK peut être placée dans `argos-ui/public/img/piece-nok.jpg` pour la démo : **image industrielle, à ne jamais versionner**.
+Côté serveur, la démo `notebooks/safety_demo.py` fournit ces routes, et aussi celles de la vue manager : vue de la cellule (`/cells/{id}/overview`, poste C3·P06 réel, les 11 autres simulés et signalés comme tels), alertes (problèmes Safety du poste, signalements de l'opérateur, pièces requalifiées à confirmer), acquittement, décision, historique du poste (`/stations/{id}/detail`, épisodes Safety réels du shift). Une photo de pièce NOK peut être placée dans `argos-ui/public/img/piece-nok.jpg` pour la démo : **image industrielle, à ne jamais versionner**.
 
 **Caméra masquée** : une main sur l'objectif (image sombre, uniforme, floue) signifie « personne au poste » ; les alertes Safety s'effacent et l'écran montre la pièce. Recommandation pour la production : alerter le team leader si la caméra reste masquée plus de 10 à 20 s.
 

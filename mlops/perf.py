@@ -1,6 +1,6 @@
 """Process-wide counters of REMOTE work, for performance audits (INT-GLOBAL-01).
 
-Enabled with ``HOVIS_PERF_COUNTERS=1`` (read-only diagnostics, no behaviour change):
+Enabled with ``ARGOS_PERF_COUNTERS=1`` (read-only diagnostics, no behaviour change):
 - every outgoing HTTP request made through ``requests`` (MLflow client and Databricks SDK),
   grouped by host and API family (``/api/2.0/mlflow``, ``/api/2.1/unity-catalog``...), with
   cumulated time;
@@ -35,7 +35,7 @@ def _family(url: str) -> str:
 
 def install() -> bool:
     global _INSTALLED
-    if _INSTALLED or os.environ.get("HOVIS_PERF_COUNTERS") != "1":
+    if _INSTALLED or os.environ.get("ARGOS_PERF_COUNTERS") != "1":
         return _INSTALLED
     import requests
 

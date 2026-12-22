@@ -1,8 +1,8 @@
 """Optional local scheduler, DISABLED by default.
 
-It runs only when ``HOVIS_RETRAIN_SCHEDULER=1`` at gateway start. Each pass evaluates the
+It runs only when ``ARGOS_RETRAIN_SCHEDULER=1`` at gateway start. Each pass evaluates the
 active policies; it launches only for active AUTOMATIC policies, and every launch still goes
-through TrainingService.launch, which requires ``HOVIS_TRAINING_REMOTE=1``.
+through TrainingService.launch, which requires ``ARGOS_TRAINING_REMOTE=1``.
 """
 
 from __future__ import annotations
@@ -19,9 +19,9 @@ MIN_INTERVAL_S = 300
 class Scheduler:
     def __init__(self, tick: Callable[[bool], list[dict[str, Any]]]) -> None:
         self._tick = tick
-        self.enabled = os.environ.get("HOVIS_RETRAIN_SCHEDULER") == "1"
+        self.enabled = os.environ.get("ARGOS_RETRAIN_SCHEDULER") == "1"
         self.interval_s = max(
-            MIN_INTERVAL_S, int(os.environ.get("HOVIS_RETRAIN_SCHEDULER_INTERVAL", "3600"))
+            MIN_INTERVAL_S, int(os.environ.get("ARGOS_RETRAIN_SCHEDULER_INTERVAL", "3600"))
         )
         self.last_tick: str | None = None
         self.last_result: list[dict[str, Any]] | str | None = None
@@ -32,7 +32,7 @@ class Scheduler:
         if not self.enabled or self._thread is not None:
             return
         self._thread = threading.Thread(
-            target=self._loop, name="hovis-retrain-scheduler", daemon=True
+            target=self._loop, name="argos-retrain-scheduler", daemon=True
         )
         self._thread.start()
 
@@ -54,7 +54,7 @@ class Scheduler:
         return {
             "enabled": self.enabled,
             "running": self._thread is not None and self._thread.is_alive(),
-            "variable": "HOVIS_RETRAIN_SCHEDULER",
+            "variable": "ARGOS_RETRAIN_SCHEDULER",
             "interval_s": self.interval_s,
             "last_tick": self.last_tick,
             "last_result": self.last_result,

@@ -75,7 +75,7 @@ export default function PolicyForm({ options, current, onSaved, onCancel }: {
         <SelectField label="Combinaison" icon="none" value={f.logic} onChange={(v) => set({ logic: v as 'OR' })} options={[['OR', 'OU : une condition suffit'], ['AND', 'ET : toutes les conditions']]} />
         <label className="pol-check"><input type="checkbox" checked={f.active} onChange={(e) => set({ active: e.target.checked })} />Politique active</label>
       </div>
-      {f.mode === 'auto' && <div className="pol-note">Le mode automatique ne lance que si le planificateur est activé (HOVIS_RETRAIN_SCHEDULER) et que le verrou distant l’autorise (HOVIS_TRAINING_REMOTE). Le candidat produit n’est jamais approuvé ni déployé automatiquement.</div>}
+      {f.mode === 'auto' && <div className="pol-note">Le mode automatique ne lance que si le planificateur est activé (ARGOS_RETRAIN_SCHEDULER) et que le verrou distant l’autorise (ARGOS_TRAINING_REMOTE). Le candidat produit n’est jamais approuvé ni déployé automatiquement.</div>}
 
       <h3 className="pol-h3">Conditions de déclenchement</h3>
       <div className="col" style={{ gap: 8 }}>

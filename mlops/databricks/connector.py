@@ -542,15 +542,15 @@ class DatabricksConnector:
         """Run an EXISTING allow-listed NON-training job; refused if a run is already active.
 
         Training jobs are NEVER triggered here: they go through TrainingService.launch (checks,
-        idempotency, journal). Every remote job also needs HOVIS_TRAINING_REMOTE=1."""
+        idempotency, journal). Every remote job also needs ARGOS_TRAINING_REMOTE=1."""
         training_jobs = {m.training_job for m in self.settings.models if m.training_job}
         if job_name in training_jobs:
             raise ForbiddenOperationError(
                 f"{job_name!r} is a training job: launch it through /api/mlops/training/launch"
             )
-        if os.environ.get("HOVIS_TRAINING_REMOTE") != "1":
+        if os.environ.get("ARGOS_TRAINING_REMOTE") != "1":
             raise ForbiddenOperationError(
-                "remote job launch is not authorized (HOVIS_TRAINING_REMOTE is not 1)"
+                "remote job launch is not authorized (ARGOS_TRAINING_REMOTE is not 1)"
             )
         if job_name not in self.settings.triggerable_jobs:
             raise ForbiddenOperationError(f"job {job_name!r} is not triggerable from ARGOS")

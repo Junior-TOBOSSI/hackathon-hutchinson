@@ -11,7 +11,7 @@ published version has EXACTLY the catalogue guarantees:
 
 DEFAULT = DRY RUN: local checks (presence, SHA-256, counts, no burst leak) + remote READ-ONLY
 checks (family / version existence). The transfer happens only with ALL of:
-``--execute``, ``HOVIS_INDUSTRIAL_TRANSFER=1`` and ``--confirm <dataset_id>/<version>``.
+``--execute``, ``ARGOS_INDUSTRIAL_TRANSFER=1`` and ``--confirm <dataset_id>/<version>``.
 No image content is ever printed or logged; no training is ever triggered.
 
 SCI-03: the same path publishes the Workstation group's staged sections (``manifest.json``
@@ -20,7 +20,7 @@ labels.csv, README) verified like the images, no burst groups. The image provena
 the manifest is kept and must be consistent: ``synthetic`` / ``image_provenance``.
 
     python -m mlops.datasets_prep.publish_industrial --prepared <dir with the draft manifest>
-    $env:HOVIS_INDUSTRIAL_TRANSFER = '1'
+    $env:ARGOS_INDUSTRIAL_TRANSFER = '1'
     python -m mlops.datasets_prep.publish_industrial --prepared <dir> --execute \
         --confirm quality-industrial-binary/binary-pli0 --family-name "Qualité 702 binaire"
 """
@@ -171,13 +171,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.execute:
         print(
-            "DRY RUN: nothing transferred. Transfer needs --execute, HOVIS_INDUSTRIAL_TRANSFER=1 "
+            "DRY RUN: nothing transferred. Transfer needs --execute, ARGOS_INDUSTRIAL_TRANSFER=1 "
             f"and --confirm {ds}/{version}"
         )
         return 0
-    if os.environ.get("HOVIS_INDUSTRIAL_TRANSFER") != "1" or args.confirm != f"{ds}/{version}":
+    if os.environ.get("ARGOS_INDUSTRIAL_TRANSFER") != "1" or args.confirm != f"{ds}/{version}":
         print(
-            "REFUSED: industrial transfer needs HOVIS_INDUSTRIAL_TRANSFER=1 and "
+            "REFUSED: industrial transfer needs ARGOS_INDUSTRIAL_TRANSFER=1 and "
             f"--confirm {ds}/{version}"
         )
         return 3

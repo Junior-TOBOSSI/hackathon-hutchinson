@@ -28,17 +28,17 @@ Le suivi d'une publication utilise la route existante `GET /api/mlops/dataset-jo
 
 ## Recette isolée
 
-Depuis `C:\Users\GDYZ5751\Desktop\HOVIS_DATASETS`, utiliser deux terminaux PowerShell. Ne pas utiliser les ports de Claude (`8020`, `5174`) ni son worktree.
+Depuis `%USERPROFILE%\Desktop\HOVIS_DATASETS`, utiliser deux terminaux PowerShell. Ne pas utiliser les ports de Claude (`8020`, `5174`) ni son worktree.
 
 ```powershell
 $env:ARGOS_CORE_DB = 'var/hovis-datasets-core.sqlite3'
 $env:MLFLOW_DISABLE_AGENT_HINT = '1'
 $env:HOVIS_MLOPS_WARMUP = '0'
-C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe -m uvicorn mlops.api.platform:app --host 127.0.0.1 --port 8023
+%USERPROFILE%\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe -m uvicorn mlops.api.platform:app --host 127.0.0.1 --port 8023
 ```
 
 ```powershell
-cd C:\Users\GDYZ5751\Desktop\HOVIS_DATASETS\argos-ui
+cd %USERPROFILE%\Desktop\HOVIS_DATASETS\argos-ui
 $env:VITE_LIVE_AI_LEADER = 'true'
 $env:ARGOS_API_TARGET = 'http://127.0.0.1:8023'
 $env:NODE_OPTIONS = '--max-old-space-size=768'
@@ -49,7 +49,7 @@ Page : `http://127.0.0.1:5177/ai-leader?section=datasets` (vérifier l'URL effec
 
 ## Famille Presse 5S — inspection préalable, aucun transfert
 
-Archive locale : `C:\Users\GDYZ5751\Downloads\presse_5S_20.zip`. SHA-256 : `147077147a8d98ea3f8a10034a22c8f7f6e9b466b00447d0a769849fe6d0f1f4`. Taille : 6 013 675 octets. Le test CRC ZIP et la lecture complète des 20 PNG réussissent. L'archive contient 23 membres : 20 PNG annotés, `labels.csv`, `README.txt`, `reference.png`. Aucun chemin de membre ne sort de l'archive. Les 20 PNG ont 496 × 325 pixels et aucun champ de métadonnées PNG. Les 20 empreintes sont distinctes. `reference.png` a la même empreinte que `good/good_001.png` ; elle reste une référence et ne compte pas comme un 21e échantillon.
+Archive locale : `%USERPROFILE%\Downloads\presse_5S_20.zip`. SHA-256 : `147077147a8d98ea3f8a10034a22c8f7f6e9b466b00447d0a769849fe6d0f1f4`. Taille : 6 013 675 octets. Le test CRC ZIP et la lecture complète des 20 PNG réussissent. L'archive contient 23 membres : 20 PNG annotés, `labels.csv`, `README.txt`, `reference.png`. Aucun chemin de membre ne sort de l'archive. Les 20 PNG ont 496 × 325 pixels et aucun champ de métadonnées PNG. Les 20 empreintes sont distinctes. `reference.png` a la même empreinte que `good/good_001.png` ; elle reste une référence et ne compte pas comme un 21e échantillon.
 
 Le CSV contient exactement 20 chemins d'image valides et quatre classes : `good` 5, `disorder` 7, `zone_object` 4, `zone_person` 4. Le README décrit un prototype synthétique : 6 images de « lot pilote valide » et 14 scènes recadrées d'une planche générée ; les labels sont indicatifs, la géométrie et l'échelle humaine ne sont pas calibrées. Cette déclaration ne prouve ni l'absence de visages ni l'absence d'informations industrielles confidentielles. Un détecteur automatique de visages a signalé des zones possibles sur 12 images, y compris des images `good` ; les formes circulaires de la presse peuvent être des faux positifs. Une revue humaine des 20 images reste nécessaire avant toute attestation ou import distant. Aucun OCR fiable n'était disponible ; les textes éventuellement visibles dans les pixels n'ont pas été certifiés. Aucun fichier de l'archive n'a été modifié, prétraité ou transféré.
 

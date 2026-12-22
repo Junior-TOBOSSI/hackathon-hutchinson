@@ -5,10 +5,10 @@ hackathon: one notebook task running the launcher notebook (``${LAUNCHER}``) on 
 CPU (environment version 3) with the pipeline's pinned dependencies; manual trigger only (no
 schedule), no retry, one run at a time. The pipeline code is uploaded to the ``code_root`` of
 the Volume with the same layout as the repository. Workspace names come from
-mlops.databricks.layout (hovis.local.env).
+mlops.databricks.layout (argos.local.env).
 
 DEFAULT = DRY RUN (read-only). Changes happen only with ``--execute``,
-``HOVIS_TRAINING_REMOTE_SETUP=1`` and ``--confirm <job name>``. Installing a job NEVER
+``ARGOS_TRAINING_REMOTE_SETUP=1`` and ``--confirm <job name>``. Installing a job NEVER
 launches it: launches go through TrainingService.launch (Training Factory) only.
 
     python -m mlops.training.install_job --pipeline quality-industrial-binary
@@ -167,12 +167,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     if not args.execute:
         print(
-            "DRY RUN: nothing changed. Needs --execute, HOVIS_TRAINING_REMOTE_SETUP=1 and "
+            "DRY RUN: nothing changed. Needs --execute, ARGOS_TRAINING_REMOTE_SETUP=1 and "
             f"--confirm {spec.job['name']}"
         )
         return 0
-    if os.environ.get("HOVIS_TRAINING_REMOTE_SETUP") != "1" or args.confirm != spec.job["name"]:
-        print(f"REFUSED: needs HOVIS_TRAINING_REMOTE_SETUP=1 and --confirm {spec.job['name']}")
+    if os.environ.get("ARGOS_TRAINING_REMOTE_SETUP") != "1" or args.confirm != spec.job["name"]:
+        print(f"REFUSED: needs ARGOS_TRAINING_REMOTE_SETUP=1 and --confirm {spec.job['name']}")
         return 3
     install(w, spec)
     return 0

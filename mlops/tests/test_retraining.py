@@ -519,7 +519,7 @@ def test_automatic_mode_launches_only_when_everything_allows_it(env):
 
 
 def test_scheduler_is_disabled_by_default(monkeypatch):
-    monkeypatch.delenv("HOVIS_RETRAIN_SCHEDULER", raising=False)
+    monkeypatch.delenv("ARGOS_RETRAIN_SCHEDULER", raising=False)
     calls = []
     sch = Scheduler(lambda enabled: calls.append(enabled) or [])
     sch.start()

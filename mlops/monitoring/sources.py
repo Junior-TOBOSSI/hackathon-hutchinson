@@ -40,7 +40,7 @@ class CoreSnapshot:
 
 class CoreSource:
     def __init__(self, base_url: str | None = None, timeout: float = 10.0) -> None:
-        self.base = (base_url or os.environ.get("HOVIS_CORE_URL", "http://127.0.0.1:8020")).rstrip(
+        self.base = (base_url or os.environ.get("ARGOS_CORE_URL", "http://127.0.0.1:8020")).rstrip(
             "/"
         )
         self.timeout = timeout

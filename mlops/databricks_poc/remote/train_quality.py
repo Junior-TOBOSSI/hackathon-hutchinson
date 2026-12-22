@@ -219,7 +219,7 @@ def main() -> None:
                 "argos.manifest_sha256": manifest_sha,
                 "databricks.job_id": args.job_id,
                 "databricks.job_run_id": args.job_run_id,
-                "hovis.request_id": args.request_id,
+                "argos.request_id": args.request_id,
             }
             # ids may be empty (not provided at run time): never store empty tags
             mlflow.set_tags({k: v for k, v in tags.items() if v})
@@ -336,8 +336,8 @@ def main() -> None:
             ("argos_selection_role", result["role"]),
             ("databricks_job_run_id", args.job_run_id),
             ("argos_dataset_version", manifest["dataset_version"]),
-            ("hovis_candidate", "true"),
-            ("hovis_request_id", args.request_id),
+            ("argos_candidate", "true"),
+            ("argos_request_id", args.request_id),
             ("synthetic", "true"),
         ):
             if value:

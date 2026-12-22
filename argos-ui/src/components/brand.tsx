@@ -11,7 +11,7 @@ const LEFT_TIP = '28.5 65.6';
 const RIGHT_TIP = '91.5 54.4';
 
 /** Symbole seul : le H dont la barre est un œil. */
-export function HovisMark({ size = 40, color = 'var(--navy)', title }: { size?: number; color?: string; title?: string }) {
+export function ArgosMark({ size = 40, color = 'var(--navy)', title }: { size?: number; color?: string; title?: string }) {
   // Petites tailles : traits épaissis pour rester lisibles (comme la planche "petites tailles" de la charte).
   const small = size < 56;
   const stem = small ? 7 : 4.5;
@@ -47,7 +47,7 @@ export function HovisMark({ size = 40, color = 'var(--navy)', title }: { size?: 
  * Logo ARGOS (image fournie par l'équipe, détourée sur fond transparent) :
  * `tone="light"` pour un fond marine (lettres blanches), `tone="dark"` pour un fond blanc.
  * `size` : hauteur de référence (comme l'ancien logo) ; la signature est en option.
- * Le nom `HovisLogo` est gardé pour les écrans qui l'importent.
+ * Le nom `ArgosLogo` est gardé pour les écrans qui l'importent.
  */
 export function ArgosLogo({ size = 40, tone = 'light', tagline = false }: { size?: number; tone?: 'light' | 'dark'; tagline?: boolean }) {
   const soft = tone === 'light' ? 'var(--on-navy-muted)' : 'var(--muted)';
@@ -64,5 +64,3 @@ export function ArgosLogo({ size = 40, tone = 'light', tagline = false }: { size
     </span>
   );
 }
-
-export const HovisLogo = ArgosLogo;

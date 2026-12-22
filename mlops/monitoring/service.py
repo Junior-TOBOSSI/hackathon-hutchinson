@@ -472,7 +472,7 @@ class MonitoringService:
                 "score_nok = P(NOK_SANS) + P(NOK_DOUBLE) (qualite702)",
                 "fingerprints": {
                     "manifest_sha256": run.tags.get("argos.manifest_sha256"),
-                    "test_split": run.tags.get("hovis.split_fingerprint.test"),
+                    "test_split": run.tags.get("argos.split_fingerprint.test"),
                 },
                 "synthetic": True
                 if (run.tags.get("argos.dataset_id") or "").startswith("quality-synthetic")

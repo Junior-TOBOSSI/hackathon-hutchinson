@@ -53,7 +53,7 @@ export default function PoliciesView() {
         <Kpi icon="log" label="Planificateur" value={k ? (k.scheduler.enabled ? 'Activé' : 'Désactivé') : '…'} tone={k?.scheduler.enabled ? 'amber' : undefined}
           hint={k ? `${k.scheduler.variable}${k.scheduler.last_tick ? ` · dernier passage ${dt(k.scheduler.last_tick)}` : ''}` : undefined} />
         <Kpi icon="key" label="Verrou distant" value={k ? (k.remote_launch_enabled ? 'Ouvert' : 'Fermé') : '…'} tone={k?.remote_launch_enabled ? 'red' : 'green'}
-          hint="HOVIS_TRAINING_REMOTE : sans lui, aucun lancement" />
+          hint="ARGOS_TRAINING_REMOTE : sans lui, aucun lancement" />
       </div>
       {kpis.error && <Unavailable tone="red">Indicateurs indisponibles : {kpis.error}</Unavailable>}
 

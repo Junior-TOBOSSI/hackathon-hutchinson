@@ -43,7 +43,7 @@ const REASONS: [RegExp, string][] = [
   [/no representative labelled production sample \(ground truth\): production performance cannot be measured/, 'aucun échantillon de production étiqueté représentatif : la performance en production n’est pas mesurable'],
   [/no inference is linked to this registered model by an exact package reference: its drift cannot be evaluated/, 'aucune inférence n’est reliée à ce modèle du registre par une référence exacte de paquet : dérive non évaluable'],
   [/no pending manual request/, 'aucune demande manuelle en attente'],
-  [/remote launches not authorized/, 'lancements distants non autorisés (HOVIS_TRAINING_REMOTE)'],
+  [/remote launches not authorized/, 'lancements distants non autorisés (ARGOS_TRAINING_REMOTE)'],
 ];
 /** French rendering of the backend reasons (unknown texts are shown as they are). */
 export const fr = (text: string) => REASONS.reduce((t, [re, rep]) => t.replace(re, rep), text);

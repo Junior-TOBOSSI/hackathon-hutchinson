@@ -2,7 +2,7 @@
 
 > Toutes les commandes en un coup d'œil : [COMMANDES.md](COMMANDES.md).
 
-Serveurs de démonstration qui enchaînent les cas d'usage sur les écrans d'argos-ui (opérateur et team leader). Ils reprennent la démo Safety d'EPI (`usecases/safety/notebooks/hovis_demo.py`). Ce n'est **pas** l'API de la plateforme : seulement les routes dont les écrans ont besoin, pour le pitch.
+Serveurs de démonstration qui enchaînent les cas d'usage sur les écrans d'argos-ui (opérateur et team leader). Ils reprennent la démo Safety d'EPI (`usecases/safety/notebooks/safety_demo.py`). Ce n'est **pas** l'API de la plateforme : seulement les routes dont les écrans ont besoin, pour le pitch.
 
 ## Architecture : un serveur par poste
 
@@ -83,10 +83,10 @@ Dès 3 postes actifs, au moins un a donc un poste de travail différent et déma
 
 ## Espace AI leader : cycle de vie des modèles (Ctrl+O)
 
-Repris de la branche `feat/hovis-unified` (groupe MLOps), **seulement la partie AI leader** : écrans `argos-ui/src/pages/ai-leader/` (vue d'ensemble, jeux de données, Training Factory et politiques de réentraînement, registre, déploiement, monitoring) et leur backend `mlops/` (inchangés). Les écrans opérateur et superviseur de la démo ne changent pas.
+Repris de la branche `feat/argos-unified` (groupe MLOps), **seulement la partie AI leader** : écrans `argos-ui/src/pages/ai-leader/` (vue d'ensemble, jeux de données, Training Factory et politiques de réentraînement, registre, déploiement, monitoring) et leur backend `mlops/` (inchangés). Les écrans opérateur et superviseur de la démo ne changent pas.
 
 - **Serveur** : `mlops.api.app` sur le port **8040**, lancé par les scripts avec les autres, dans son propre environnement `.venv-mlops` (mlflow, databricks-sdk : jamais dans `.venv`). L'interface l'atteint par le serveur de cellule, qui lui relaie toutes les routes `/api` qu'il ne connaît pas (`/api/models/*`, `/api/mlops/*`).
-- **Données** : le backend lit l'espace **Databricks** de l'équipe (registre Unity Catalog, MLflow, jobs, monitoring). Il faut le **CLI Databricks** (`winget install Databricks.DatabricksCLI`), puis une connexion une fois par machine : `databricks auth login --profile ARGOS` (accès à l'espace de l'équipe). Sans connexion, le backend répond 500 (« cannot configure default credentials, profile=ARGOS »). Sans connexion, les écrans AI leader affichent une erreur de connexion ; le reste de la démo marche. Réglages locaux éventuels (jamais versionnés) : `hovis.local.env` à la racine, lignes `CLE=VALEUR` (voir `mlops/databricks/settings.py`).
+- **Données** : le backend lit l'espace **Databricks** de l'équipe (registre Unity Catalog, MLflow, jobs, monitoring). Il faut le **CLI Databricks** (`winget install Databricks.DatabricksCLI`), puis une connexion une fois par machine : `databricks auth login --profile ARGOS` (accès à l'espace de l'équipe). Sans connexion, le backend répond 500 (« cannot configure default credentials, profile=ARGOS »). Sans connexion, les écrans AI leader affichent une erreur de connexion ; le reste de la démo marche. Réglages locaux éventuels (jamais versionnés) : `argos.local.env` à la racine, lignes `CLE=VALEUR` (voir `mlops/databricks/settings.py`).
 - **Garde-fous du groupe MLOps** conservés : aucun lancement d'entraînement distant ni planificateur de réentraînement (verrou fermé, réponses 403 / 409).
 - **Non repris** : le Core et l'Edge de la branche (onglet « Flotte » du déploiement, `/api/v1/stations` : vide ici).
 - Installer l'environnement, une fois :

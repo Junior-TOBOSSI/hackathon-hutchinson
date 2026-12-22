@@ -1,8 +1,8 @@
 """Prepare a Databricks workspace for ARGOS (Unity Catalog, Volume, launcher, weights, jobs).
 
-Reads the workspace names from mlops.databricks.layout (hovis.local.env or environment) and
+Reads the workspace names from mlops.databricks.layout (argos.local.env or environment) and
 checks, step by step, what exists. DEFAULT = CHECK ONLY (read-only). With ``--execute``,
-``HOVIS_DATABRICKS_SETUP=1`` and ``--confirm <catalog>.<schema>`` it creates what is missing:
+``ARGOS_DATABRICKS_SETUP=1`` and ``--confirm <catalog>.<schema>`` it creates what is missing:
 
 1. schema          ``<catalog>.<schema>``      (the catalog itself must exist: admin task)
 2. Volume          ``<catalog>.<schema>.<volume>`` (datasets, code, weights, run outputs)
@@ -15,7 +15,7 @@ Nothing is ever deleted or overwritten, except the pipeline code (same files as 
 repository). No training is started: trainings are launched from Training Factory only.
 
     python -m mlops.scripts.setup_databricks                 # check
-    $env:HOVIS_DATABRICKS_SETUP = '1'
+    $env:ARGOS_DATABRICKS_SETUP = '1'
     python -m mlops.scripts.setup_databricks --execute --confirm main.argos
 """
 
@@ -186,10 +186,10 @@ def main(argv: list[str] | None = None) -> int:
     target = f"{layout.catalog}.{layout.schema}"
     if not args.execute:
         print(f"VÉRIFICATION SEULE : {len(todo)} élément(s) à créer. Pour les créer : "
-              f"HOVIS_DATABRICKS_SETUP=1 et --execute --confirm {target}")  # fmt: skip
+              f"ARGOS_DATABRICKS_SETUP=1 et --execute --confirm {target}")  # fmt: skip
         return 0
-    if os.environ.get("HOVIS_DATABRICKS_SETUP") != "1" or args.confirm != target:
-        print(f"REFUSÉ : il faut HOVIS_DATABRICKS_SETUP=1 et --confirm {target}")
+    if os.environ.get("ARGOS_DATABRICKS_SETUP") != "1" or args.confirm != target:
+        print(f"REFUSÉ : il faut ARGOS_DATABRICKS_SETUP=1 et --confirm {target}")
         return 3
     for step in todo:
         print(f"→ {step.label}")

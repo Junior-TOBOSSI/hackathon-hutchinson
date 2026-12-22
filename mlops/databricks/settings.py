@@ -76,7 +76,7 @@ DEFAULT_MODELS = [
         scope="Candidats entraînés par Training Factory (données synthétiques pour l'instant)",
         uc_name="workspace.argos_poc.quality_industrial",
         endpoint=None,
-        training_job="hovis-quality-industrial-training",
+        training_job="argos-quality-industrial-training",
         synthetic=True,
     ),
     # SCI-02: binary OK / NOK model of the same kit, trained on the industrial 702 folds. A
@@ -89,7 +89,7 @@ DEFAULT_MODELS = [
         scope="Candidats OK / NOK entraînés par Training Factory sur les plis industriels 702",
         uc_name="workspace.argos_poc.quality_industrial_binary",
         endpoint=None,
-        training_job="hovis-quality-industrial-binary-training",
+        training_job="argos-quality-industrial-binary-training",
         synthetic=False,
     ),
     # SCI-03: the Workstation group's method, ONE registered model per section (references,
@@ -103,7 +103,7 @@ DEFAULT_MODELS = [
             scope=f"Section {section} · jeu pilote synthétique du groupe ({dataset})",
             uc_name=f"workspace.argos_poc.workstation_{section}",
             endpoint=None,
-            training_job="hovis-workstation-training",
+            training_job="argos-workstation-training",
             synthetic=True,
         )
         for section, title, dataset in (

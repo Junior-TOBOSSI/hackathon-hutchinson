@@ -140,7 +140,7 @@ def service():
     return svc
 
 
-QUALITY = {"hovis.pipeline": "quality-industrial-binary", "hovis.evaluation_split": "test"}
+QUALITY = {"argos.pipeline": "quality-industrial-binary", "argos.evaluation_split": "test"}
 
 
 def test_historical_run_gets_derived_metrics_without_mutation(service):
@@ -149,8 +149,8 @@ def test_historical_run_gets_derived_metrics_without_mutation(service):
     assert out.metrics["test_accuracy"] == pytest.approx(11 / 16)
     assert out.metrics["test_f1_nok"] == pytest.approx(4 / 6)
     assert out.metrics["test_rappel"] == run.metrics["test_rappel"]  # logged values kept
-    assert out.tags["hovis.metrics_derived_from"] == "evaluation/predictions.csv"
-    assert "test_accuracy" not in run.metrics and "hovis.metrics_derived_from" not in run.tags
+    assert out.tags["argos.metrics_derived_from"] == "evaluation/predictions.csv"
+    assert "test_accuracy" not in run.metrics and "argos.metrics_derived_from" not in run.tags
     assert service.reads == ["evaluation/predictions.csv"]
     assert out.metrics["test_recall_nok"] == pytest.approx(out.metrics["test_rappel"])
 
@@ -158,7 +158,7 @@ def test_historical_run_gets_derived_metrics_without_mutation(service):
 def test_other_runs_are_returned_unchanged(service):
     for run in (
         summary({"test_accuracy": 0.9}, dict(QUALITY)),  # new run: logged metrics only
-        summary({}, {"hovis.pipeline": "workstation-industrial"}),
+        summary({}, {"argos.pipeline": "workstation-industrial"}),
         summary({}, dict(QUALITY), status="RUNNING"),
     ):
         assert service.with_decision_metrics(run) is run

@@ -290,7 +290,7 @@ def environment_check(request: dict[str, Any], weights: Path | None) -> dict[str
     raw = Path(request["manifest_path"]).read_bytes()
     if hashlib.sha256(raw).hexdigest() != request["manifest_sha256"]:
         report["errors"].append("manifest SHA-256 differs from the request")
-    print("HOVIS_ENV_CHECK=" + json.dumps(report), flush=True)
+    print("ARGOS_ENV_CHECK=" + json.dumps(report), flush=True)
     if report["errors"]:
         raise SystemExit("environment check failed: " + "; ".join(report["errors"]))
     return report
@@ -311,15 +311,15 @@ def run(request: dict[str, Any], runner=subprocess.run, mlflow=None, log=print) 
     rid, published = request["request_id"], Path(request["output_dir"])
     python, device = sys.executable, "cpu"
     tags_candidate = {
-        "hovis_candidate": "true",
+        "argos_candidate": "true",
         "argos_dataset_version": request["dataset_version"],
         "argos_dataset_id": request["dataset_id"],
-        "hovis_request_id": rid,
+        "argos_request_id": rid,
     }
     mlflow.set_experiment(request["experiment"])
     existing = client.search_runs(
         [mlflow.get_experiment_by_name(request["experiment"]).experiment_id],
-        filter_string=f"tags.`hovis.request_id` = '{rid}'",
+        filter_string=f"tags.`argos.request_id` = '{rid}'",
     )
     if existing and (published / "test" / "metriques.json").is_file():
         # Resume: training already done for this request -> registration only (idempotent).
@@ -335,7 +335,7 @@ def run(request: dict[str, Any], runner=subprocess.run, mlflow=None, log=print) 
         log(f"request {rid} already trained (run {run_id}): candidate v{version.version}")
         return {"run_id": run_id, "model_version": str(version.version), "resumed": True}
 
-    work = Path(request.get("work_dir") or f"/tmp/hovis/{rid}")
+    work = Path(request.get("work_dir") or f"/tmp/argos/{rid}")
     out_root = work / "outputs"  # local; copied to the Volume at the end
     data_dir = work / "dataset"
     manifest = json.loads(Path(request["manifest_path"]).read_text(encoding="utf-8"))
@@ -368,24 +368,24 @@ def run(request: dict[str, Any], runner=subprocess.run, mlflow=None, log=print) 
     model_dir = out_root / "modele"
     disable_ultralytics_mlflow()
     tags = {
-        "hovis.request_id": rid,
-        "hovis.pipeline": request["pipeline_id"],
-        "hovis.code_commit": request["code_commit"],
+        "argos.request_id": rid,
+        "argos.pipeline": request["pipeline_id"],
+        "argos.code_commit": request["code_commit"],
         "argos.dataset_id": request["dataset_id"],
         "argos.dataset_version": request["dataset_version"],
         "argos.manifest_sha256": request["manifest_sha256"],
-        "hovis.fusionner_test": "false",
-        "hovis.evaluation_split": "test",
+        "argos.fusionner_test": "false",
+        "argos.evaluation_split": "test",
         "databricks.job_id": str(request.get("job_id", "")),
         "databricks.job_run_id": str(request.get("job_run_id", "")),
     }
     for split, fp in (request.get("split_fingerprints") or {}).items():
-        tags[f"hovis.split_fingerprint.{split}"] = fp
+        tags[f"argos.split_fingerprint.{split}"] = fp
     with mlflow.start_run(run_name=f"{request['pipeline_id']}-{rid[:8]}", tags=tags) as active:
         mlflow.log_params({**hp, "device": device, "fusionner_test": False})
         cmd = train_command(python, data_dir, model_dir, rid[:12], hp_file, device)
         log(f"step train: {' '.join(cmd)}")
-        mlflow.log_dict(env_report, "hovis/environment_check.json")
+        mlflow.log_dict(env_report, "argos/environment_check.json")
         t = time.time()
         runner(cmd, check=True, cwd=str(work))
         timings["duration_train_s"] = time.time() - t
@@ -439,7 +439,7 @@ def run(request: dict[str, Any], runner=subprocess.run, mlflow=None, log=print) 
             log(f"ONNX export failed: {onnx_error}")
         mlflow.log_metric("duration_export_s", time.time() - t)
         mlflow.set_tags(
-            {"hovis.onnx_exported": str(onnx_ok).lower(), "hovis.onnx_error": onnx_error}
+            {"argos.onnx_exported": str(onnx_ok).lower(), "argos.onnx_error": onnx_error}
         )
         for f in [
             "config_qualite702.yaml",
@@ -456,7 +456,7 @@ def run(request: dict[str, Any], runner=subprocess.run, mlflow=None, log=print) 
                 )
         for f in ["metriques.json", "predictions.csv", "rapport_evaluation.md"]:
             mlflow.log_artifact(str(out_root / "test" / f), artifact_path="evaluation")
-        mlflow.log_dict({"request": request, "materialized_counts": counts}, "hovis/request.json")
+        mlflow.log_dict({"request": request, "materialized_counts": counts}, "argos/request.json")
         from mlops.pipelines.quality_industrial.pyfunc_model import log_quality_model
 
         info = log_quality_model(mlflow, model_dir, KIT)
@@ -488,7 +488,7 @@ def main() -> int:
     request = json.loads(Path(a.request).read_text(encoding="utf-8"))
     for key, value in (("job_id", a.job_id), ("job_run_id", a.job_run_id)):
         request[key] = "" if "{{" in value else value  # unresolved reference -> empty
-    print("HOVIS_RESULT=" + json.dumps(run(request)))
+    print("ARGOS_RESULT=" + json.dumps(run(request)))
     return 0
 
 

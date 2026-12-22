@@ -10,14 +10,14 @@ def test_job_definition_is_built_from_the_pipeline_without_schedule_or_retry():
         id="workstation-industrial",
         name="Poste 5S",
         job={
-            "name": "hovis-workstation-training",
+            "name": "argos-workstation-training",
             "script": "/Volumes/c/s/v/runs/code/run.py",
             "launcher": "/Shared/X/run_volume_script",
         },
         compute={"environment": ["numpy==1.26.4", "ultralytics==8.4.219"]},
     )
     d = job_definition(spec)
-    assert d["name"] == "hovis-workstation-training" and d["max_concurrent_runs"] == 1
+    assert d["name"] == "argos-workstation-training" and d["max_concurrent_runs"] == 1
     assert "schedule" not in d and "trigger" not in d
     task = d["tasks"][0]
     assert task["max_retries"] == 0 and task["environment_key"] == "default"

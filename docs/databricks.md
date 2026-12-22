@@ -30,7 +30,7 @@ La connexion se fait dans le navigateur (OAuth). ARGOS ne stocke ni mot de passe
 
 ## 3. Réglages
 
-Copiez [`hovis.local.env.example`](../hovis.local.env.example) en `hovis.local.env` à la racine du dépôt. Ce fichier n'est jamais versionné. Adaptez ensuite les valeurs :
+Copiez [`argos.local.env.example`](../argos.local.env.example) en `argos.local.env` à la racine du dépôt. Ce fichier n'est jamais versionné. Adaptez ensuite les valeurs :
 
 | Variable | Rôle | Exemple |
 |---|---|---|
@@ -42,11 +42,11 @@ Copiez [`hovis.local.env.example`](../hovis.local.env.example) en `hovis.local.e
 | `ARGOS_DBX_EXPERIMENTS_ROOT` | dossier des expériences MLflow | `/Shared/ARGOS` |
 | `ARGOS_DBX_POC_ROOT` | expériences de la démonstration synthétique | `/Shared/ARGOS/poc` |
 | `ARGOS_DBX_LAUNCHER` | notebook lanceur des jobs | `/Shared/ARGOS/run_volume_script` |
-| `HOVIS_TRAINING_REMOTE` | `1` autorise les lancements d'entraînement | `0` |
+| `ARGOS_TRAINING_REMOTE` | `1` autorise les lancements d'entraînement | `0` |
 
 Avec ces réglages, les modèles s'appellent par exemple `main.argos.quality_industrial_binary`. Les fichiers d'un entraînement vont dans `/Volumes/main/argos/data/runs/…`.
 
-Sans `hovis.local.env`, ARGOS utilise les noms de l'espace du hackathon (`workspace.argos_poc`). Ces valeurs par défaut sont définies dans [`mlops/databricks/layout.py`](../mlops/databricks/layout.py).
+Sans `argos.local.env`, ARGOS utilise des noms par défaut (catalogue `workspace`, schéma `argos_poc`, volume `images`, dossier `/Shared/ARGOS`). Ces valeurs par défaut sont définies dans [`mlops/databricks/layout.py`](../mlops/databricks/layout.py).
 
 ## 4. Installation de l'espace
 
@@ -67,13 +67,13 @@ Exemple de résultat :
 [À CRÉER ] lanceur /Shared/ARGOS/run_volume_script : à importer
 [À CRÉER ] poids yolo26n.pt : à envoyer depuis yolo26n.pt
 [MANUEL  ] poids yolo26n-cls.pt : introuvable : déposer yolo26n-cls.pt (poids publics Ultralytics) …
-[À CRÉER ] job hovis-quality-industrial-binary-training : à créer (… fichiers de code), jamais lancé
+[À CRÉER ] job argos-quality-industrial-binary-training : à créer (… fichiers de code), jamais lancé
 ```
 
 Pour créer les éléments manquants, il faut trois confirmations explicites :
 
 ```powershell
-$env:HOVIS_DATABRICKS_SETUP = '1'
+$env:ARGOS_DATABRICKS_SETUP = '1'
 .venv-mlops\Scripts\python.exe -m mlops.scripts.setup_databricks --execute --confirm main.argos
 ```
 
@@ -101,13 +101,13 @@ Les deux chemins appliquent les mêmes garanties :
 
 ```powershell
 .venv-mlops\Scripts\python.exe -m mlops.datasets_prep.publish_industrial --prepared <dossier>          # vérification
-$env:HOVIS_INDUSTRIAL_TRANSFER = '1'
+$env:ARGOS_INDUSTRIAL_TRANSFER = '1'
 .venv-mlops\Scripts\python.exe -m mlops.datasets_prep.publish_industrial --prepared <dossier> --execute --confirm <famille>/<version>
 ```
 
 ## 6. Premier entraînement
 
-1. Dans `hovis.local.env`, mettez `HOVIS_TRAINING_REMOTE=1`, puis relancez ARGOS.
+1. Dans `argos.local.env`, mettez `ARGOS_TRAINING_REMOTE=1`, puis relancez ARGOS.
 2. AI Leader, puis **Entraînement**, puis **Nouvel entraînement** : choisir le pipeline, le jeu de données et sa version, puis vérifier l'environnement (serverless CPU) et les contrôles.
 3. Confirmer. Le job démarre, et son suivi, ses métriques et ses artefacts apparaissent dans le détail de l'entraînement.
 4. Le modèle produit est enregistré comme **candidat** : il n'est jamais approuvé, promu ni déployé automatiquement.
@@ -119,7 +119,7 @@ Un entraînement ne peut être lancé que de cette façon (`TrainingService.laun
 | Symptôme | Cause probable |
 |---|---|
 | « cannot configure default credentials » ou « refresh token is invalid » | session CLI expirée : relancer `databricks auth login --profile ARGOS` |
-| « Lancements désactivés » dans Nouvel entraînement | `HOVIS_TRAINING_REMOTE` n'est pas à `1` |
+| « Lancements désactivés » dans Nouvel entraînement | `ARGOS_TRAINING_REMOTE` n'est pas à `1` |
 | Pipeline « non exécutable : Job Databricks » | job absent : relancer le script d'installation |
 | Job en échec dès le démarrage : fichier introuvable | poids de base absents du volume (étape 4) |
 | Le monitoring n'affiche pas de dérive | aucun entrepôt SQL actif (`ARGOS_DBX_WAREHOUSE_ID`) ; ARGOS n'en démarre jamais automatiquement |

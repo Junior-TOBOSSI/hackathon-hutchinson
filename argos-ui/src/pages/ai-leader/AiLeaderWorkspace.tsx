@@ -31,9 +31,9 @@ function Workspace() {
   const [params, setParams] = useSearchParams();
   const policies = section === 'training' && params.get('view') === 'policies';
   // Docked side menu, OPEN by default; only the menu button opens / closes it (remembered).
-  const [menuOpen, setMenuOpen] = useState(() => localStorage.getItem('hovis.aiLeaderMenu') !== 'closed');
+  const [menuOpen, setMenuOpen] = useState(() => localStorage.getItem('argos.aiLeaderMenu') !== 'closed');
   const toggleMenu = () => setMenuOpen((open) => {
-    localStorage.setItem('hovis.aiLeaderMenu', open ? 'closed' : 'open');
+    localStorage.setItem('argos.aiLeaderMenu', open ? 'closed' : 'open');
     return !open;
   });
 

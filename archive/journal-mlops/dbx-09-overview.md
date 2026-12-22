@@ -1,7 +1,7 @@
 # DBX-09 — Page d'accueil AI Leader
 
 **Branche :** `feat/ai-leader-overview`, créée depuis `feat/hovis-unified@1f7159e`.
-**Worktree :** `C:\Users\GDYZ5751\Desktop\HOVIS_OVERVIEW`.
+**Worktree :** `%USERPROFILE%\Desktop\HOVIS_OVERVIEW`.
 
 Rien n'a été poussé ni fusionné, et Databricks n'a subi aucune mutation.
 
@@ -91,8 +91,8 @@ Le premier appel aux blocs pendant le **préchauffage** de démarrage peut prend
 ## 6. Recette
 Instance distincte, avec des copies cohérentes (sauvegarde SQLite) des bases de recette unifiées :
 ```powershell
-cd C:\Users\GDYZ5751\Desktop\HOVIS_OVERVIEW
-powershell -ExecutionPolicy Bypass -File scripts\start_hovis_unified.ps1 -GatewayPort 8041 -EdgePort 18041 -UiPort 5181 -DataDir C:\Users\GDYZ5751\Desktop\HOVIS_OVERVIEW\var\overview
+cd %USERPROFILE%\Desktop\HOVIS_OVERVIEW
+powershell -ExecutionPolicy Bypass -File scripts\start_hovis_unified.ps1 -GatewayPort 8041 -EdgePort 18041 -UiPort 5181 -DataDir %USERPROFILE%\Desktop\HOVIS_OVERVIEW\var\overview
 # arrêt : même commande avec -Stop -DataDir ...\var\overview
 ```
 URL : **http://127.0.0.1:5181/ai-leader**, avec le rôle AI Leader. Le script affiche un avertissement sur le nom de branche : c'est attendu, la branche n'étant pas `feat/hovis-unified`.

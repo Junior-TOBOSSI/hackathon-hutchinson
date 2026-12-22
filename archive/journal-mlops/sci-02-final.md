@@ -31,13 +31,13 @@ d'exclusion. Le pli 0 est la première expérience prévue ; aucune sélection s
 test n'a été faite.
 
 Les artefacts sont **privés et locaux** dans
-`C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\sci-01\data\quality`. Ils ne sont pas dans Git
+`%USERPROFILE%\ARGOS_MLOPS_LOCAL\sci-01\data\quality`. Ils ne sont pas dans Git
 et ne sont pas encore dans Databricks. Pour régénérer ou contrôler sans transfert :
 
 ```powershell
-Set-Location C:\Users\GDYZ5751\Desktop\HOVIS_UNIFIED
-$py = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
-& $py -m mlops.datasets_prep.quality_702_binary --archive 'C:\Users\GDYZ5751\Desktop\ARGOS_DATA\data_train\Dataset.zip' --output-root 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\sci-01\data\quality'
+Set-Location %USERPROFILE%\Desktop\HOVIS_UNIFIED
+$py = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
+& $py -m mlops.datasets_prep.quality_702_binary --archive '%USERPROFILE%\Desktop\ARGOS_DATA\data_train\Dataset.zip' --output-root '%USERPROFILE%\ARGOS_MLOPS_LOCAL\sci-01\data\quality'
 ```
 
 Les fichiers `manifest.catalog-draft.json` de chaque pli sont des brouillons, pas
@@ -93,9 +93,9 @@ n'est pas un substitut à cette dernière livraison.
 Préparer localement dès réception, sans transfert :
 
 ```powershell
-Set-Location C:\Users\GDYZ5751\Desktop\HOVIS_UNIFIED
-$py = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
-& $py -m mlops.datasets_prep.workstation_group --source-root 'C:\chemin\du\groupe\raw\workstation' --output-root 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\prep\workstation-group'
+Set-Location %USERPROFILE%\Desktop\HOVIS_UNIFIED
+$py = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
+& $py -m mlops.datasets_prep.workstation_group --source-root 'C:\chemin\du\groupe\raw\workstation' --output-root '%USERPROFILE%\ARGOS_MLOPS_LOCAL\prep\workstation-group'
 ```
 
 Chaque section produit un manifeste `group-v1` avec ses vrais fichiers, empreintes,
@@ -173,9 +173,9 @@ En attendant, le pipeline **binaire** (`quality-industrial-binary`) n'est pas bl
 
 ### Commandes (dans l'ordre ; chaque étape distante requiert votre autorisation)
 ```powershell
-Set-Location C:\Users\GDYZ5751\Desktop\HOVIS_UNIFIED
-$py = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
-$q  = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\sci-01\data\quality'
+Set-Location %USERPROFILE%\Desktop\HOVIS_UNIFIED
+$py = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
+$q  = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\sci-01\data\quality'
 # 1. Publication du pli 0 (essai à blanc, puis transfert autorisé)
 & $py -m mlops.datasets_prep.publish_industrial --prepared "$q\dataset_702_binary_pli0"
 $env:HOVIS_INDUSTRIAL_TRANSFER = '1'

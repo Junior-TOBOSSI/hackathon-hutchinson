@@ -87,7 +87,7 @@ def vol(monkeypatch):
 
     monkeypatch.setattr(routes, "default_connector", lambda: None)
     monkeypatch.setattr(datasets, "dataset_store", lambda c: v)
-    monkeypatch.delenv("HOVIS_INDUSTRIAL_TRANSFER", raising=False)
+    monkeypatch.delenv("ARGOS_INDUSTRIAL_TRANSFER", raising=False)
     return v
 
 
@@ -107,7 +107,7 @@ def test_dry_run_by_default_and_execute_needs_the_triple_guard(tmp_path, vol, mo
     d = prepared(tmp_path)
     assert pub.main(["--prepared", str(d)]) == 0 and vol.files == {}
     assert pub.main(["--prepared", str(d), "--execute"]) == 3 and vol.files == {}
-    monkeypatch.setenv("HOVIS_INDUSTRIAL_TRANSFER", "1")
+    monkeypatch.setenv("ARGOS_INDUSTRIAL_TRANSFER", "1")
     assert (
         pub.main(["--prepared", str(d), "--execute", "--confirm", "other/v"]) == 3
         and vol.files == {}
@@ -116,7 +116,7 @@ def test_dry_run_by_default_and_execute_needs_the_triple_guard(tmp_path, vol, mo
 
 def test_execute_publishes_with_catalogue_guarantees(tmp_path, vol, monkeypatch):
     d = prepared(tmp_path)
-    monkeypatch.setenv("HOVIS_INDUSTRIAL_TRANSFER", "1")
+    monkeypatch.setenv("ARGOS_INDUSTRIAL_TRANSFER", "1")
     assert (
         pub.main(
             [
@@ -185,7 +185,7 @@ def test_workstation_section_with_assets_keeps_its_synthetic_provenance(tmp_path
     (tmp_path / pub.STAGED).write_text(json.dumps(m), encoding="utf-8")
     assert pub.check_local(tmp_path)[1] == []
     assert pub.main(["--prepared", str(tmp_path), "--execute"]) == 3 and vol.files == {}
-    monkeypatch.setenv("HOVIS_INDUSTRIAL_TRANSFER", "1")
+    monkeypatch.setenv("ARGOS_INDUSTRIAL_TRANSFER", "1")
     assert (
         pub.main(["--prepared", str(tmp_path), "--execute", "--confirm", "poste-5s-11/group-v1"])
         == 0

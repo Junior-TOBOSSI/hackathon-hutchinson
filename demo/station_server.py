@@ -54,7 +54,7 @@ from fastapi.concurrency import run_in_threadpool
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "usecases/safety/notebooks")]
 
-import hovis_demo as epi  # noqa: E402  EPI's demo: shift, simulated production, webcam loop
+import safety_demo as epi  # noqa: E402  EPI's demo: shift, simulated production, webcam loop
 
 from usecases.quality.model702 import Quality702Analyzer  # noqa: E402
 from usecases.workstation.evaluate import build_analyzer, shared_detector  # noqa: E402

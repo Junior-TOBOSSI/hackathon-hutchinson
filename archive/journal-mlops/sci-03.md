@@ -27,8 +27,8 @@ Les colonnes de `labels.csv` diffèrent d'un jeu à l'autre. Elles correspondent
 - **Chemins refusés :** chemin absolu, lecteur (`C:`), `\`, segment `.` ou `..`, et tout chemin qui sortirait du dossier.
 - **Assets versionnés, avec leur SHA-256 :** image de référence, `labels.csv`, `README.txt`. Chaque copie est vérifiée.
 ```powershell
-$py = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
-$s  = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\sci-03'
+$py = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
+$s  = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\sci-03'
 & $py -m mlops.datasets_prep.workstation_group --source-root "$s\integration-77dc1af\data\raw\workstation" --output-root "$s\staged"
 ```
 
@@ -72,9 +72,9 @@ Chacun est un modèle géré distinct, avec ses propres versions et ses propres 
 
 ## 8. Commandes distantes (chaque étape exige votre autorisation)
 ```powershell
-Set-Location C:\Users\GDYZ5751\Desktop\HOVIS_UNIFIED
-$py = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
-$st = 'C:\Users\GDYZ5751\ARGOS_MLOPS_LOCAL\sci-03\staged'
+Set-Location %USERPROFILE%\Desktop\HOVIS_UNIFIED
+$py = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\.venv\Scripts\python.exe'
+$st = '%USERPROFILE%\ARGOS_MLOPS_LOCAL\sci-03\staged'
 # 1. Publication des quatre sections (images synthétiques du groupe + assets)
 $env:HOVIS_INDUSTRIAL_TRANSFER = '1'
 foreach ($f in 'poste-5s-11','poste-bleu-5s-11','poste-variante-5s-11','poste-electrique-5s-11') {

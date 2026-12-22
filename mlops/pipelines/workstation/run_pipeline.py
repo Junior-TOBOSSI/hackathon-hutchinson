@@ -126,7 +126,7 @@ def run(request: dict[str, Any], *, repo_root: Path | None = None) -> dict[str, 
     experiment = mlflow.get_experiment_by_name(request["experiment"])
     existing = client.search_runs(
         [experiment.experiment_id],
-        filter_string=f"tags.`hovis.request_id` = '{request['request_id']}'",
+        filter_string=f"tags.`argos.request_id` = '{request['request_id']}'",
     )
     if existing and existing[0].info.status == "FINISHED":
         run_id = existing[0].info.run_id
@@ -137,7 +137,7 @@ def run(request: dict[str, Any], *, repo_root: Path | None = None) -> dict[str, 
             run_id,
             f"runs:/{run_id}/model",
             {
-                "hovis_candidate": "true",
+                "argos_candidate": "true",
                 "argos_dataset_id": request["dataset_id"],
                 "argos_dataset_version": request["dataset_version"],
             },
@@ -150,7 +150,7 @@ def run(request: dict[str, Any], *, repo_root: Path | None = None) -> dict[str, 
     if digest(manifest_path) != request["manifest_sha256"]:
         raise ValueError("manifest SHA-256 mismatch")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    work = Path(request.get("work_dir") or f"/tmp/hovis/{request['request_id']}")
+    work = Path(request.get("work_dir") or f"/tmp/argos/{request['request_id']}")
     data_root, out = work / "dataset", work / "outputs"
     counts = materialize(manifest, Path(request["dataset_dir"]), data_root, section)
     weights_source = Path(request.get("base_weights") or "")
@@ -196,12 +196,12 @@ def run(request: dict[str, Any], *, repo_root: Path | None = None) -> dict[str, 
     with mlflow.start_run(
         run_name=f"workstation-{section}-{request['request_id'][:8]}",
         tags={
-            "hovis.request_id": request["request_id"],
-            "hovis.pipeline": request["pipeline_id"],
+            "argos.request_id": request["request_id"],
+            "argos.pipeline": request["pipeline_id"],
             "argos.dataset_id": request["dataset_id"],
             "argos.dataset_version": request["dataset_version"],
             "argos.manifest_sha256": request["manifest_sha256"],
-            "hovis.scientific_method": "group-statistical-normality-cv",
+            "argos.scientific_method": "group-statistical-normality-cv",
             "databricks.job_run_id": str(request.get("job_run_id", "")),
         },
     ) as active:
@@ -210,7 +210,7 @@ def run(request: dict[str, Any], *, repo_root: Path | None = None) -> dict[str, 
         )
         mlflow.log_metrics(measured)
         mlflow.log_artifacts(str(out), artifact_path="evaluation")
-        mlflow.log_dict({"source_counts": counts, "request": request}, "hovis/request.json")
+        mlflow.log_dict({"source_counts": counts, "request": request}, "argos/request.json")
         model = log_workstation_model(mlflow, section, data_root, weights, KIT, repo_root, work)
         run_id = active.info.run_id
     published.mkdir(parents=True, exist_ok=True)
@@ -222,7 +222,7 @@ def run(request: dict[str, Any], *, repo_root: Path | None = None) -> dict[str, 
         run_id,
         model.model_uri,
         {
-            "hovis_candidate": "true",
+            "argos_candidate": "true",
             "argos_dataset_id": request["dataset_id"],
             "argos_dataset_version": request["dataset_version"],
         },
@@ -242,7 +242,7 @@ def main() -> int:
     sys.path.insert(0, args.code_root)
     request = json.loads(Path(args.request).read_text(encoding="utf-8"))
     request["job_run_id"] = "" if "{{" in args.job_run_id else args.job_run_id
-    print("HOVIS_RESULT=" + json.dumps(run(request, repo_root=Path(args.code_root))))
+    print("ARGOS_RESULT=" + json.dumps(run(request, repo_root=Path(args.code_root))))
     return 0
 
 

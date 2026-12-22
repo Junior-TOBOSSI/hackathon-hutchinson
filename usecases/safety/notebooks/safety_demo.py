@@ -3,14 +3,14 @@
 Not part of the platform: a small server with the few endpoints the argos-ui Operator page
 needs in live mode, to test the Safety model end to end on a laptop.
 - issues and the Sécurité / Poste tiles come from the REAL webcam + YoloSafetyAnalyzer +
-  usecases/safety/hovis.py;
+  usecases/safety/station_issues.py;
 - the camera image is an MJPEG stream of analysed frames only, faces pixelated first
   (``last_privacy``, from conf 0.10); frames live in memory only, nothing is saved;
 - production fields (part, counters, objective) are SIMULATED and labelled as such: there
   is no Production Engine on this machine.
 
 Run, from the repo root (webcam access needed):
-    YOLO_OFFLINE=1 uvicorn hovis_demo:app --port 8000 --app-dir usecases/safety/notebooks
+    YOLO_OFFLINE=1 uvicorn safety_demo:app --port 8000 --app-dir usecases/safety/notebooks
 then argos-ui (branch ``interface``) with ``VITE_USE_MOCK=false npx vite``. The video is a
 stream, fluid whatever the page refresh (argos-ui keeps 2 s, on purpose, against blinking).
 Options (environment): CAMERA (0), WEIGHTS, FPS (analyses per second, 2).
@@ -33,7 +33,7 @@ from fastapi.responses import StreamingResponse
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO), str(Path(__file__).parent)]
 
-from usecases.safety.hovis import StationIssueTracker, station_checks, station_ppe  # noqa: E402
+from usecases.safety.station_issues import StationIssueTracker, station_checks, station_ppe  # noqa: E402
 from usecases.safety.yolo_analyzer import YoloSafetyAnalyzer  # noqa: E402
 from visionhub.contracts import FrameMeta  # noqa: E402
 from webcam_preview import hide_faces  # noqa: E402

@@ -41,7 +41,7 @@ compute:
                 # SCI-03: visionhub.config (imported by the group's code) needs pydantic-settings.
                 pydantic-settings==2.16.3]
 job:
-  name: hovis-workstation-training
+  name: argos-workstation-training
   dataset_argument: null
   runs_root: ${RUNS_ROOT}
   code_root: ${RUNS_ROOT}/code

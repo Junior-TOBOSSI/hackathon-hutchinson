@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { StationSummary } from '../api/types';
-import { HovisLogo } from '../components/brand';
+import { ArgosLogo } from '../components/brand';
 import { Clock, deltaText, fmt, Loading } from '../components/ui';
 import { useApi } from '../hooks/useApi';
 
@@ -40,7 +40,7 @@ export default function CelluleTV() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--navy)', color: '#fff', padding: '32px 48px', display: 'flex', flexDirection: 'column', gap: 26 }}>
       <div className="row" style={{ gap: 22 }}>
-        <HovisLogo size={44} tone="light" />
+        <ArgosLogo size={44} tone="light" />
         <span style={{ width: 1, height: 44, background: 'var(--navy-line)' }} />
         <span className="col" style={{ gap: 2 }}>
           <span className="cond" style={{ fontWeight: 700, fontSize: 40, lineHeight: 1 }}>{cell.cell.name.toUpperCase()}</span>

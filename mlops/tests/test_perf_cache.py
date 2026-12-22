@@ -98,7 +98,7 @@ def test_install_is_idempotent_and_has_a_fallback():
 
 def test_compatible_with_the_installed_mlflow(monkeypatch):
     """Builds a real MlflowClient for Databricks (no network) and checks the internals."""
-    monkeypatch.setenv("DATABRICKS_CONFIG_PROFILE", "hovis-test-no-such-profile")
+    monkeypatch.setenv("DATABRICKS_CONFIG_PROFILE", "argos-test-no-such-profile")
     from mlflow import MlflowClient
 
     client = MlflowClient(tracking_uri="databricks", registry_uri="databricks-uc")
@@ -118,12 +118,12 @@ def test_ttl_hit_then_miss_and_fetched_at_is_the_remote_read():
     clock.now += 30
     with read_scope() as second:
         assert cache.get("k", lambda: "never", ttl=60) == "v1"
-    assert second.headers()["X-HOVIS-Cache"] == "hit"
-    assert second.headers()["X-HOVIS-Fetched-At"] == first.headers()["X-HOVIS-Fetched-At"]
+    assert second.headers()["X-ARGOS-Cache"] == "hit"
+    assert second.headers()["X-ARGOS-Fetched-At"] == first.headers()["X-ARGOS-Fetched-At"]
     clock.now += 31  # expired
     with read_scope() as third:
         assert cache.get("k", lambda: "v2", ttl=60) == "v2"
-    assert third.headers()["X-HOVIS-Cache"] == "miss" and len(calls) == 1
+    assert third.headers()["X-ARGOS-Cache"] == "miss" and len(calls) == 1
 
 
 def test_concurrent_requests_share_one_remote_read():
@@ -152,7 +152,7 @@ def test_fresh_bypasses_the_cache():
     cache.get("k", lambda: "old", 60)
     with read_scope(fresh=True) as scope:
         assert cache.get("k", lambda: "new", 60) == "new"
-    assert scope.headers()["X-HOVIS-Cache"] == "miss"
+    assert scope.headers()["X-ARGOS-Cache"] == "miss"
     assert cache.get("k", lambda: "never", 60) == "new"
 
 
@@ -187,7 +187,7 @@ def test_error_never_replaces_the_last_valid_value():
         cache.get("k", down, 60)
     with read_scope() as scope:
         assert cache.get("k", down, 60, stale_on=(DatabricksUnavailableError,)) == "valid"
-    assert scope.headers()["X-HOVIS-Cache"] == "stale"
+    assert scope.headers()["X-ARGOS-Cache"] == "stale"
 
 
 def test_errors_are_not_cached():
@@ -238,13 +238,13 @@ def api(connector):  # noqa: F811
 
 def test_status_is_cached_with_headers_and_fresh_rereads(api, connector):  # noqa: F811
     first = api.get("/api/mlops/models/q/status")
-    assert first.status_code == 200 and first.headers["X-HOVIS-Cache"] == "miss"
+    assert first.status_code == 200 and first.headers["X-ARGOS-Cache"] == "miss"
     second = api.get("/api/mlops/models/q/status")
-    assert second.headers["X-HOVIS-Cache"] == "hit"
-    assert second.headers["X-HOVIS-Fetched-At"] == first.headers["X-HOVIS-Fetched-At"]
+    assert second.headers["X-ARGOS-Cache"] == "hit"
+    assert second.headers["X-ARGOS-Fetched-At"] == first.headers["X-ARGOS-Fetched-At"]
     assert connector.mlflow.get_registered_model.call_count == 1
     forced = api.get("/api/mlops/models/q/status?fresh=true")
-    assert forced.headers["X-HOVIS-Cache"] == "miss"
+    assert forced.headers["X-ARGOS-Cache"] == "miss"
     assert connector.mlflow.get_registered_model.call_count == 2
 
 
@@ -296,7 +296,7 @@ def test_databricks_down_serves_last_known_value_marked_stale(api, connector):  
     clock.now += 61
     connector.w.serving_endpoints.list.side_effect = ConnectionError("Connection refused")
     stale = api.get("/api/mlops/endpoints")
-    assert stale.status_code == 200 and stale.headers["X-HOVIS-Cache"] == "stale"
+    assert stale.status_code == 200 and stale.headers["X-ARGOS-Cache"] == "stale"
 
 
 def test_unreachable_without_previous_value_is_a_fast_503(api, connector):  # noqa: F811
@@ -332,11 +332,11 @@ def test_real_sdk_client_gets_bounded_timeouts(tmp_path, monkeypatch):
     from mlops.databricks.settings import DatabricksSettings
 
     cfg = tmp_path / "databrickscfg"
-    cfg.write_text("[hovis-test]\nhost = https://example.cloud.databricks.com\ntoken = x\n")
+    cfg.write_text("[argos-test]\nhost = https://example.cloud.databricks.com\ntoken = x\n")
     monkeypatch.setenv("DATABRICKS_CONFIG_FILE", str(cfg))
     for var in ("DATABRICKS_HOST", "DATABRICKS_TOKEN", "DATABRICKS_AUTH_TYPE"):
         monkeypatch.delenv(var, raising=False)
-    client = build_workspace_client(DatabricksSettings(profile="hovis-test"))
+    client = build_workspace_client(DatabricksSettings(profile="argos-test"))
     assert client.config.http_timeout_seconds == 15
     assert client.config.retry_timeout_seconds == 30
 
@@ -382,7 +382,7 @@ def test_expired_entry_is_served_at_once_in_read_only_requests_then_refreshed_on
     with allow_stale_reads(), read_scope() as scope:
         assert cache.get("k", loader, 60) == 1  # previous value, no waiting
         assert cache.get("k", loader, 60) == 1  # no second background read
-    assert scope.headers()["X-HOVIS-Cache"] == "hit"  # real (old) read time in Fetched-At
+    assert scope.headers()["X-ARGOS-Cache"] == "hit"  # real (old) read time in Fetched-At
     _wait_refresh(cache, "k")
     assert calls == [1, 1] and cache.get("k", loader, 60) == 2
 

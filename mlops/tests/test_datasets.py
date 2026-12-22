@@ -453,7 +453,7 @@ def api(env):
 
 def test_api_end_to_end(api, env):
     idx = api.get("/api/mlops/models/q/datasets")
-    assert idx.status_code == 200 and idx.headers["x-hovis-cache"] == "miss"
+    assert idx.status_code == 200 and idx.headers["x-argos-cache"] == "miss"
     img = api.get("/api/mlops/models/q/datasets/synthetic-v1/images/train/OK/ok_000.png")
     assert img.status_code == 200 and img.headers["content-type"] == "image/png"
     assert "immutable" in img.headers["cache-control"]
@@ -632,4 +632,4 @@ def test_parallel_index_keeps_the_request_context(env):
     with read_scope(fresh=True) as scope:
         env.store.index("q")
     assert env.c.mlflow.get_registered_model.call_count == calls + 1
-    assert scope.headers()["X-HOVIS-Cache"] in ("miss", "mixed")
+    assert scope.headers()["X-ARGOS-Cache"] in ("miss", "mixed")

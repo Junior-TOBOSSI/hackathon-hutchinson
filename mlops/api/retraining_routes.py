@@ -46,7 +46,7 @@ def create_retraining_router(
     router = APIRouter(prefix="/mlops/retraining", tags=["retraining"])
     Connector = Annotated[DatabricksConnector, Depends(get_connector)]
     scheduler = Scheduler(lambda enabled: get_service(get_connector()).tick(enabled))
-    scheduler.start()  # no-op unless HOVIS_RETRAIN_SCHEDULER=1
+    scheduler.start()  # no-op unless ARGOS_RETRAIN_SCHEDULER=1
     global SCHEDULER
     SCHEDULER = scheduler  # read-only state for the AI Leader home page
 

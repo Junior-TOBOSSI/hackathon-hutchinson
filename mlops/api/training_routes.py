@@ -1,7 +1,7 @@
 """DBX-05 Training Factory routes (``/api/mlops/training/...``), included by the MLOps router.
 
 Reads use the request scope of DBX-PERF-01 (cache, freshness headers, time budget). Remote
-writes (launch, cancel) are refused while ``HOVIS_TRAINING_REMOTE`` is not ``1``.
+writes (launch, cancel) are refused while ``ARGOS_TRAINING_REMOTE`` is not ``1``.
 """
 
 import threading

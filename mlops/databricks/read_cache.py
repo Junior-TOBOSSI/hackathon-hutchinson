@@ -29,7 +29,7 @@ from typing import Any
 
 STALE_MAX_SECONDS = 24 * 3600
 SWR_SECONDS = 15 * 60
-_SWR_ALLOWED: contextvars.ContextVar[bool] = contextvars.ContextVar("hovis_swr", default=False)
+_SWR_ALLOWED: contextvars.ContextVar[bool] = contextvars.ContextVar("argos_swr", default=False)
 _REFRESHERS = threading.BoundedSemaphore(4)  # at most 4 background refreshes at a time
 
 
@@ -62,18 +62,18 @@ class ReadScope:
             raise BudgetExceeded("request time budget exceeded")
 
     def headers(self) -> dict[str, str]:
-        """``X-HOVIS-Fetched-At`` = OLDEST remote read used by the response (conservative);
-        ``X-HOVIS-Cache`` = miss (all read now) | hit (all from cache) | mixed | stale."""
+        """``X-ARGOS-Fetched-At`` = OLDEST remote read used by the response (conservative);
+        ``X-ARGOS-Cache`` = miss (all read now) | hit (all from cache) | mixed | stale."""
         if not self.reads:
             return {}
         kinds = {kind for _, kind in self.reads}
         kind = "stale" if "stale" in kinds else kinds.pop() if len(kinds) == 1 else "mixed"
         oldest = min(at for at, _ in self.reads)
-        return {"X-HOVIS-Fetched-At": oldest.isoformat(), "X-HOVIS-Cache": kind}
+        return {"X-ARGOS-Fetched-At": oldest.isoformat(), "X-ARGOS-Cache": kind}
 
 
 _SCOPE: contextvars.ContextVar[ReadScope | None] = contextvars.ContextVar(
-    "hovis_read_scope", default=None
+    "argos_read_scope", default=None
 )
 
 
@@ -161,7 +161,7 @@ class ReadCache:
                     threading.Thread(
                         target=self._refresh,
                         args=(key, loader, ttl, self._flights[key]),
-                        name="hovis-swr",
+                        name="argos-swr",
                         daemon=True,
                     ).start()
                 return entry.value

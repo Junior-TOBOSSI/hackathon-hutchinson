@@ -3,7 +3,7 @@
     $env:ARGOS_CORE_DB = "var/argos-integration-core.sqlite3"
     python -m uvicorn mlops.api.platform:app --host 127.0.0.1 --port 8020   # MLOps venv python
 
-Warm-up (DBX-PERF-01): with ``HOVIS_MLOPS_WARMUP=1`` a background thread builds the
+Warm-up (DBX-PERF-01): with ``ARGOS_MLOPS_WARMUP=1`` a background thread builds the
 Databricks clients and reads the registry / serving / jobs state once (control-plane reads
 only: no SQL warehouse, no job, no inference). It never blocks the startup and its errors
 are only logged; the first browser request then finds warm clients and a filled cache.
@@ -65,7 +65,7 @@ def create_platform_app() -> FastAPI:
     return application
 
 
-log = logging.getLogger("hovis.mlops.warmup")
+log = logging.getLogger("argos.mlops.warmup")
 
 
 def warm_up() -> None:
@@ -98,14 +98,14 @@ def warm_up() -> None:
 
 
 def start_warm_up() -> threading.Thread:
-    thread = threading.Thread(target=warm_up, name="hovis-mlops-warmup", daemon=True)
+    thread = threading.Thread(target=warm_up, name="argos-mlops-warmup", daemon=True)
     thread.start()
     return thread
 
 
 from mlops import perf  # noqa: E402
 
-perf.install()  # HOVIS_PERF_COUNTERS=1 only (read-only diagnostics)
+perf.install()  # ARGOS_PERF_COUNTERS=1 only (read-only diagnostics)
 app = create_platform_app()
 
 
@@ -113,7 +113,7 @@ if perf.install():
     import json as _json
     from pathlib import Path as _Path
 
-    _TIMINGS = _Path(os.environ.get("HOVIS_PERF_LOG", "var/unified/logs/requests.jsonl"))
+    _TIMINGS = _Path(os.environ.get("ARGOS_PERF_LOG", "var/unified/logs/requests.jsonl"))
     _TIMINGS.parent.mkdir(parents=True, exist_ok=True)
     _TLOCK = threading.Lock()
 
@@ -129,7 +129,7 @@ if perf.install():
                 "q": request.url.query,
                 "s": response.status_code,
                 "ms": round((time.perf_counter() - start) * 1000, 1),
-                "cache": response.headers.get("X-HOVIS-Cache"),
+                "cache": response.headers.get("X-ARGOS-Cache"),
             }
         )
         with _TLOCK, _TIMINGS.open("a", encoding="utf-8") as f:
@@ -143,5 +143,5 @@ def perf_counters() -> dict:
     return perf.snapshot()
 
 
-if os.environ.get("HOVIS_MLOPS_WARMUP") == "1":
+if os.environ.get("ARGOS_MLOPS_WARMUP") == "1":
     start_warm_up()

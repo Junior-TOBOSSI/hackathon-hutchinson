@@ -2,7 +2,12 @@
 
 from datetime import UTC, datetime, timedelta
 
-from usecases.safety.hovis import StationIssueTracker, current_problems, station_checks, station_ppe
+from usecases.safety.station_issues import (
+    StationIssueTracker,
+    current_problems,
+    station_checks,
+    station_ppe,
+)
 from visionhub.contracts import AnalysisResult, PersonPPE, PPEState, SafetyDetails, UseCase
 
 A, P, U = PPEState.ABSENT, PPEState.PRESENT, PPEState.UNCERTAIN

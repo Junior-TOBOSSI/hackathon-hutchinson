@@ -57,7 +57,7 @@ if [ -x "$REPO/.venv-mlops/Scripts/python.exe" ]; then MLOPS_PY="$REPO/.venv-mlo
 elif [ -x "$REPO/.venv-mlops/bin/python" ]; then MLOPS_PY="$REPO/.venv-mlops/bin/python"; else MLOPS_PY=""; fi
 if [ "${NO_AI_LEADER:-0}" != "1" ]; then
   if [ -n "$MLOPS_PY" ]; then
-    ( [ -f hovis.local.env ] && set -a && . ./hovis.local.env && set +a; MLFLOW_DISABLE_AGENT_HINT=1       exec "$MLOPS_PY" -m uvicorn mlops.api.app:app --port 8040 --host 127.0.0.1 ) &
+    ( [ -f argos.local.env ] && set -a && . ./argos.local.env && set +a; MLFLOW_DISABLE_AGENT_HINT=1       exec "$MLOPS_PY" -m uvicorn mlops.api.app:app --port 8040 --host 127.0.0.1 ) &
     PIDS+=($!)
   else
     echo "Espace AI leader non démarré : .venv-mlops absent (voir demo/README.md)." >&2

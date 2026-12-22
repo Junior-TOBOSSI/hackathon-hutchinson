@@ -169,7 +169,7 @@ def _policy_mode(c: DatabricksConnector | None = None) -> Literal["MANUEL", "AUT
     an active automatic policy exists AND the scheduler is enabled; MANUEL otherwise."""
     import os
 
-    if os.environ.get("HOVIS_RETRAIN_SCHEDULER") != "1" or c is None:
+    if os.environ.get("ARGOS_RETRAIN_SCHEDULER") != "1" or c is None:
         return "MANUEL"
     try:
         from mlops.api.retraining_routes import retraining_for
@@ -205,7 +205,7 @@ def create_mlops_router(
                 outcome="refused_lock", source="legacy:/models/retrain", model_id=model_id
             )
             raise HTTPException(
-                403, "remote training launch is not authorized (HOVIS_TRAINING_REMOTE)"
+                403, "remote training launch is not authorized (ARGOS_TRAINING_REMOTE)"
             )
         if not (body.dataset_id and body.version and body.idempotency_key):
             svc.audit.log(
@@ -235,7 +235,7 @@ def create_mlops_router(
                 409,
                 "no global automatic mode: configure an automatic retraining policy "
                 "(/api/mlops/retraining/policies); launches also need the scheduler and "
-                "HOVIS_TRAINING_REMOTE",
+                "ARGOS_TRAINING_REMOTE",
             )
 
     @router.post("/models/{model_id}/promote")
@@ -385,7 +385,7 @@ def create_mlops_router(
     @router.post("/mlops/jobs/{job_name}/run", status_code=202)
     @translate
     def trigger(job_name: str, c: Connector) -> JobRunInfo:
-        """Non-training allow-listed jobs only, behind HOVIS_TRAINING_REMOTE (journaled)."""
+        """Non-training allow-listed jobs only, behind ARGOS_TRAINING_REMOTE (journaled)."""
         audit = training_service_for(c).audit
         try:
             run = c.trigger_job(job_name)

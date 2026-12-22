@@ -98,7 +98,7 @@ cd ..
 
 **Pas d'envoi vers Ultralytics** : pour qu'aucune requête ne parte vers ses serveurs, définissez `YOLO_OFFLINE=1` et lancez `yolo settings sync=False`.
 
-**Réglages locaux** : copiez [hovis.local.env.example](hovis.local.env.example) en `hovis.local.env`. Ce fichier n'est jamais versionné. Il sert surtout à l'espace AI Leader (voir plus bas).
+**Réglages locaux** : copiez [argos.local.env.example](argos.local.env.example) en `argos.local.env`. Ce fichier n'est jamais versionné. Il sert surtout à l'espace AI Leader (voir plus bas).
 
 ---
 
@@ -146,7 +146,7 @@ L'espace AI Leader (Ctrl+O) pilote le cycle de vie des modèles :
 Il s'appuie sur votre espace Databricks. Le guide [docs/databricks.md](docs/databricks.md) décrit comment s'y connecter, régler les noms (catalogue, schéma, volume), puis installer l'espace avec le script `mlops.scripts.setup_databricks`. Ce script ne fait que vérifier tant qu'on ne lui donne pas les trois confirmations, et il ne lance jamais d'entraînement.
 
 **Garde-fous :**
-- **Lancement manuel uniquement** : un entraînement ne part que depuis l'interface, après des contrôles et avec une clé anti-doublon. Il faut aussi `HOVIS_TRAINING_REMOTE=1` dans `hovis.local.env`.
+- **Lancement manuel uniquement** : un entraînement ne part que depuis l'interface, après des contrôles et avec une clé anti-doublon. Il faut aussi `ARGOS_TRAINING_REMOTE=1` dans `argos.local.env`.
 - **Pas de planificateur** : le réentraînement automatique est désactivé.
 - **Décision humaine** : un nouveau modèle reste **candidat**. Il n'est jamais approuvé, promu ni déployé automatiquement.
 
@@ -199,8 +199,6 @@ tests/               tests du socle, dont le test de contrat des modèles
 archive/             prototypes et notes de travail du hackathon, conservés pour traçabilité
 ```
 
-**Ancien nom : HOVIS.** C'était le nom de code du projet pendant le hackathon. Il subsiste dans quelques noms techniques, laissés tels quels pour ne rien casser : variables `HOVIS_*`, en-têtes HTTP `X-HOVIS-*`, journaux de développement de `mlops/docs/`.
-
 ---
 
 ## Tests et qualité
@@ -222,7 +220,7 @@ cd argos-ui ; npm run build ; node --test tests/*.test.ts     # interface
 
 - **Aucune donnée ne quitte le site** : l'analyse au poste est locale. Seul l'espace AI Leader échange avec Databricks : jeux de données publiés volontairement, entraînements, modèles.
 - **Visages** : ils sont floutés avant tout affichage. Aucune image de personne n'est enregistrée, et aucune personne n'est identifiée. Le contrat de données Sécurité ne contient aucun champ d'identité.
-- **Aucun secret dans le dépôt** : la connexion Databricks passe par le CLI officiel (OAuth), et les réglages locaux restent dans `hovis.local.env`, non versionné.
+- **Aucun secret dans le dépôt** : la connexion Databricks passe par le CLI officiel (OAuth), et les réglages locaux restent dans `argos.local.env`, non versionné.
 - **Réseau** : tous les serveurs écoutent sur `127.0.0.1` uniquement. **Il n'y a pas d'authentification réelle** : la connexion à l'interface est une démonstration. C'est à prévoir avant tout déploiement en réseau.
 - **Données Hutchinson** : elles sont versionnées dans `data/` avec l'accord de Hutchinson. Voir [data/README.md](data/README.md).
 
@@ -236,8 +234,6 @@ cd argos-ui ; npm run build ; node --test tests/*.test.ts     # interface
 | Jeu de données [SH17](https://github.com/ahmadmughees/SH17dataset) (modèle EPI) | **CC BY-NC-SA 4.0** | pas d'usage commercial : réentraîner le modèle EPI sur des images de l'usine |
 | MobileCLIP2 (`data/models/workstation/mobileclip2_b.ts`, option YOLOE) | licence Apple, à vérifier | optionnel : non utilisé par défaut |
 | PyTorch, OpenCV, FastAPI, React, MLflow, SDK Databricks | licences permissives (BSD, Apache 2.0, MIT) | sans contrainte particulière |
-
-**Licence du code ARGOS : à définir** entre l'ESIGELEC, l'équipe et Hutchinson. Le dépôt ne contient pas encore de fichier `LICENSE`.
 
 ---
 
@@ -254,4 +250,3 @@ cd argos-ui ; npm run build ; node --test tests/*.test.ts     # interface
    - authentification réelle et gestion des rôles ;
    - déploiement des modèles sur les PC des postes depuis le registre ;
    - remontée des retours opérateurs vers la surveillance des modèles.
-4. **Licences** : choisir entre une licence commerciale Ultralytics et la publication du code (AGPL-3.0).

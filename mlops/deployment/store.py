@@ -19,7 +19,7 @@ def now() -> str:
 
 def default_path() -> Path:
     home = Path(os.environ.get("ARGOS_MLOPS_HOME", Path.home() / "ARGOS_MLOPS_LOCAL"))
-    return Path(os.environ.get("HOVIS_DEPLOYMENT_DB", home / "deployment_operations.sqlite3"))
+    return Path(os.environ.get("ARGOS_DEPLOYMENT_DB", home / "deployment_operations.sqlite3"))
 
 
 class OperationStore:

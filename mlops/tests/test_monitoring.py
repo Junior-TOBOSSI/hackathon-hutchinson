@@ -30,7 +30,7 @@ T0 = datetime(2026, 11, 20, 8, tzinfo=UTC)
 
 def test_deployment_source_reads_serving_journal_without_claiming_edge_state(tmp_path, monkeypatch):
     path = tmp_path / "deployment.sqlite3"
-    monkeypatch.setenv("HOVIS_DEPLOYMENT_DB", str(path))
+    monkeypatch.setenv("ARGOS_DEPLOYMENT_DB", str(path))
     source = DeploymentSource()
     data, status = source.snapshot()
     assert data == {} and status.status == "unavailable" and not path.exists()

@@ -5,7 +5,7 @@ by the training code; a run <-> model versions through ``version.run_id``. Never
 similar names. Reads go through the connector's cache (DBX-PERF-01); details of a run are read
 only when it is opened.
 
-Remote launch / cancel / registration retry are disabled unless ``HOVIS_TRAINING_REMOTE=1``
+Remote launch / cancel / registration retry are disabled unless ``ARGOS_TRAINING_REMOTE=1``
 (explicit user authorization), and use a Databricks idempotency token: a doubtful answer is
 never followed by a second run.
 """
@@ -58,7 +58,7 @@ def _parallel(fn, items, workers: int = 4) -> list[Any]:
 
 
 def remote_enabled() -> bool:
-    return os.environ.get("HOVIS_TRAINING_REMOTE") == "1"
+    return os.environ.get("ARGOS_TRAINING_REMOTE") == "1"
 
 
 def normalise(life: str | None, result: str | None) -> Status:
@@ -181,7 +181,7 @@ def launch_guard() -> dict[str, Any]:
     """Effective authorization state of the gateway process (read-only)."""
     return {
         "remote_launch_enabled": remote_enabled(),
-        "variable": "HOVIS_TRAINING_REMOTE",
+        "variable": "ARGOS_TRAINING_REMOTE",
         "value_required": "1",
         "single_launch_path": "TrainingService.launch (/api/mlops/training/launch)",
     }
@@ -405,7 +405,7 @@ class TrainingService:
         if not remote_enabled():  # checked BEFORE any other work
             self.audit.log(outcome="refused_lock", **ctx)
             raise ForbiddenOperationError(
-                "remote training launch is not authorized (HOVIS_TRAINING_REMOTE is not 1)"
+                "remote training launch is not authorized (ARGOS_TRAINING_REMOTE is not 1)"
             )
         report = self.validate(pipeline_id, dataset_id, version, overrides)
         if not report.launchable:
@@ -603,7 +603,7 @@ class TrainingService:
                     r
                     for r in mlruns
                     if (r.data.tags or {}).get("databricks.job_run_id") == str(jr.run_id)
-                    or (request_id and (r.data.tags or {}).get("hovis.request_id") == request_id)
+                    or (request_id and (r.data.tags or {}).get("argos.request_id") == request_id)
                 ]
                 run_ids = [r.info.run_id for r in linked]
                 params = linked[0].data.params if linked else {}
@@ -679,11 +679,11 @@ class TrainingService:
         """Historical Quality kit runs logged before the decision metrics existed: the missing
         ``test_*`` metrics are computed from the run's OWN evaluation/predictions.csv artefact
         (read-only; the MLflow run is never modified). Returns a copy, marked with the
-        ``hovis.metrics_derived_from`` tag (local to the response). Any other run is unchanged."""
+        ``argos.metrics_derived_from`` tag (local to the response). Any other run is unchanged."""
         tags = run.tags or {}
         if (
-            not str(tags.get("hovis.pipeline", "")).startswith("quality-industrial")
-            or tags.get("hovis.evaluation_split") != "test"
+            not str(tags.get("argos.pipeline", "")).startswith("quality-industrial")
+            or tags.get("argos.evaluation_split") != "test"
             or "test_accuracy" in run.metrics
             or run.status not in ("FINISHED",)
         ):
@@ -709,8 +709,8 @@ class TrainingService:
                 "metrics": {**run.metrics, **derived},
                 "tags": {
                     **tags,
-                    "hovis.metrics_derived_from": "evaluation/predictions.csv",
-                    "hovis.metrics_derived": ",".join(sorted(derived)),
+                    "argos.metrics_derived_from": "evaluation/predictions.csv",
+                    "argos.metrics_derived": ",".join(sorted(derived)),
                 },
             }
         )
