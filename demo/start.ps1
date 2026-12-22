@@ -102,7 +102,11 @@ for ($i = 0; $i -lt $Videos.Count; $i++) {
 
 # Ports déjà pris (ancienne démo restée ouverte, autre serveur) : on arrête le processus
 # qui les occupe, puis on les réutilise.
-foreach ($port in @(8000..8006) + 8040 + 5173) {
+# Only the ports THIS run uses (8000 + one per active station, 8040, 5173): a corporate agent
+# (e.g. CcmExec on localhost:8005) may hold an unused port and must never be stopped.
+$usedPorts = @(8000..(8000 + $Stations)) + 5173
+if (-not $NoAiLeader) { $usedPorts += 8040 }
+foreach ($port in $usedPorts) {
     $owners = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
         Select-Object -ExpandProperty OwningProcess -Unique
     foreach ($id in $owners) {

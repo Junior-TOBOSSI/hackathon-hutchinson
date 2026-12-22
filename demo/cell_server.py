@@ -15,6 +15,7 @@ alerts taken in charge / closed (epi.ACK, epi.DONE), operator reports, station h
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import sys
@@ -127,8 +128,9 @@ def stopped(sid: str) -> dict:
 
 
 @app.on_event("startup")
-def _start() -> None:
+async def _start() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s | %(message)s")
+    asyncio.get_running_loop().create_task(watch_alerts())
     for sid in CELL:
         log.info(
             "%s : %s",
@@ -234,6 +236,8 @@ async def restart(station: str = "") -> Response:
     if not station:
         epi.ACK.clear()
         epi.DONE.clear()
+        EPISODES.clear()
+        CURRENT.clear()
         with parts_lock:
             parts.update(count=0, ko=[])
     with parts_lock:
@@ -325,16 +329,77 @@ async def cell_overview(cell_id: str) -> dict:
     }
 
 
+# PERSISTENT ALERTS: a PPE alert may last 2 s (it ends as soon as the PPE is worn again) and
+# the team leader's screen reads every 5 s. The cell reads its stations EVERY SECOND and keeps
+# each alert EPISODE until the team leader closes it (decision / maintenance), even when the
+# problem is over (then marked « terminée »). Same station alert coming back after it ended:
+# a NEW episode (the closed one stays closed).
+EPISODES: dict[str, dict] = {}  # episode id -> alert, in order of appearance
+CURRENT: dict[str, str] = {}  # alert id currently raised by a station -> its episode id
+ALERT_POLL_S = 1.0
+
+
+def _hhmm_now() -> str:
+    return datetime.now().astimezone().strftime("%H:%M:%S")
+
+
+async def collect_alerts() -> None:
+    """One reading of every active station; unreachable stations keep their episodes."""
+    live: dict[str, dict] = {}
+    reached = set()
+    for sid in PORTS:
+        got = await get(sid, "/api/station/alerts")
+        if got is None:
+            continue
+        reached.add(sid)
+        for a in got:
+            live[a["id"]] = a
+    for aid, a in live.items():
+        eid = CURRENT.get(aid)
+        if eid is None:  # new episode of this alert
+            n = sum(1 for e in EPISODES if e == aid or e.startswith(f"{aid}~"))
+            eid = aid if n == 0 else f"{aid}~{n + 1}"
+            CURRENT[aid] = eid
+            EPISODES[eid] = {"first": _hhmm_now()}
+            log.info("%s : alerte « %s »", a.get("stationId"), a.get("title"))
+        first = EPISODES[eid]["first"]
+        EPISODES[eid] = {**a, "id": eid, "first": first, "ongoing": True, "when": f"depuis {first}"}
+    for aid, eid in list(CURRENT.items()):
+        station_reached = EPISODES.get(eid, {}).get("stationId") in reached
+        if aid not in live and station_reached:  # the problem is over: kept until closed
+            ended = EPISODES[eid]
+            EPISODES[eid] = {
+                **ended,
+                "ongoing": False,
+                "priority": False,
+                "when": f"{ended['first']} · terminée à {_hhmm_now()}",
+            }
+            del CURRENT[aid]
+
+
+async def watch_alerts() -> None:
+    while True:
+        try:
+            await collect_alerts()
+        except Exception:  # noqa: BLE001 - a reading error never stops the watch
+            log.exception("relevé des alertes")
+        await asyncio.sleep(ALERT_POLL_S)
+
+
 @app.get("/api/cells/{cell_id}/alerts")
 async def alerts(cell_id: str) -> list:
-    """Open alerts: those of each station server, plus the operators' reports."""
+    """Alerts not closed yet: every episode seen on the stations (ongoing or over), plus the
+    operators' reports. Ongoing ones first."""
     _, shift, _, _ = epi.context()
     out = report_alerts(cell_id, shift["code"])
-    for sid in PORTS:
-        for a in await get(sid, "/api/station/alerts") or []:
-            if a["id"] not in epi.DONE:
-                out.append({**a, "cellId": cell_id, **epi.ack(a["id"])})
-    return out
+    await collect_alerts()  # fresh reading for this request too
+    kept = [
+        {k: v for k, v in e.items() if k != "first"} | {"cellId": cell_id, **epi.ack(eid)}
+        for eid, e in EPISODES.items()
+        if eid not in epi.DONE
+    ]
+    kept.sort(key=lambda e: not e.get("ongoing", False))
+    return out + kept
 
 
 @app.post("/api/alerts/{alert_id}/acknowledge", status_code=204)
@@ -426,7 +491,14 @@ async def status() -> dict:
 # ------------------------------------------------------------------ AI leader (forwarded)
 
 mlops = httpx.AsyncClient(base_url=MLOPS_URL, timeout=120)  # Databricks reads can be slow
-KEPT_HEADERS = ("content-type", "cache-control", "x-hovis-fetched-at")
+# content-disposition: artefact downloads keep their file name (and are downloaded, not shown)
+KEPT_HEADERS = (
+    "content-type",
+    "cache-control",
+    "x-hovis-fetched-at",
+    "content-disposition",
+    "x-content-type-options",
+)
 
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
