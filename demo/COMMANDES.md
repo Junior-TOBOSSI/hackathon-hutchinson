@@ -68,11 +68,11 @@ curl.exe -X POST http://localhost:8000/api/scenario/restart
 
 ## Databricks (espace AI leader)
 
-Une seule fois par machine :
+Guide complet (réglages, installation de l'espace) : [docs/databricks.md](../docs/databricks.md). Une seule fois par machine :
 
 ```powershell
 winget install Databricks.DatabricksCLI          # puis fermer et rouvrir PowerShell
-databricks auth login --host "https://dbc-11ee35c0-687b.cloud.databricks.com" --profile ARGOS
+databricks auth login --host "https://<votre-espace>.cloud.databricks.com" --profile ARGOS
 databricks current-user me --profile ARGOS       # vérification
 ```
 

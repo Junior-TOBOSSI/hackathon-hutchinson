@@ -1,42 +1,36 @@
-"""SCI-02 job installer: definition derived from the proven template, code files only."""
+"""Job installer: definition built from the pipeline file (no job to copy), code files only."""
 
 from types import SimpleNamespace
 
-from mlops.training.install_job import code_files, job_settings
+from mlops.training.install_job import code_files, job_definition
 
 
-def test_job_settings_come_from_the_template_without_schedule_or_retry():
-    template = {
-        "name": "hovis-quality-industrial-training",
-        "schedule": {"quartz_cron_expression": "0 0 * * * ?"},
-        "tasks": [
-            {
-                "task_key": "t",
-                "retry_on_timeout": True,
-                "max_retries": 3,
-                "notebook_task": {
-                    "notebook_path": "/Shared/ARGOS-POC/run_volume_script",
-                    "base_parameters": {"script": "old", "args": "[1]"},
-                },
-                "environment_key": "e",
-            }
-        ],
-        "environments": [
-            {"environment_key": "e", "spec": {"client": "3", "dependencies": ["old"]}}
-        ],
-    }
+def test_job_definition_is_built_from_the_pipeline_without_schedule_or_retry():
     spec = SimpleNamespace(
-        job={"name": "hovis-workstation-training", "script": "/Volumes/x/run.py"},
+        id="workstation-industrial",
+        name="Poste 5S",
+        job={
+            "name": "hovis-workstation-training",
+            "script": "/Volumes/c/s/v/runs/code/run.py",
+            "launcher": "/Shared/X/run_volume_script",
+        },
         compute={"environment": ["numpy==1.26.4", "ultralytics==8.4.219"]},
     )
-    s = job_settings(template, spec)
-    assert s["name"] == "hovis-workstation-training" and "schedule" not in s
-    task = s["tasks"][0]
-    assert task["max_retries"] == 0 and "retry_on_timeout" not in task
-    assert task["notebook_task"]["notebook_path"] == "/Shared/ARGOS-POC/run_volume_script"
-    assert task["notebook_task"]["base_parameters"] == {"script": "/Volumes/x/run.py", "args": "[]"}
-    assert s["environments"][0]["spec"]["dependencies"] == ["numpy==1.26.4", "ultralytics==8.4.219"]
-    assert template["name"] == "hovis-quality-industrial-training"  # template untouched
+    d = job_definition(spec)
+    assert d["name"] == "hovis-workstation-training" and d["max_concurrent_runs"] == 1
+    assert "schedule" not in d and "trigger" not in d
+    task = d["tasks"][0]
+    assert task["max_retries"] == 0 and task["environment_key"] == "default"
+    assert task["notebook_task"] == {
+        "notebook_path": "/Shared/X/run_volume_script",
+        "base_parameters": {"script": "/Volumes/c/s/v/runs/code/run.py", "args": "[]"},
+    }
+    env = d["environments"][0]
+    assert env["environment_key"] == "default"
+    assert env["spec"] == {
+        "environment_version": "3",
+        "dependencies": ["numpy==1.26.4", "ultralytics==8.4.219"],
+    }
 
 
 def test_only_code_files_of_the_runner_are_uploaded():

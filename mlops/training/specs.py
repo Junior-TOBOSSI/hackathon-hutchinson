@@ -100,10 +100,15 @@ class PipelineView(BaseModel):
     requirements: list[Requirement]
 
 
-def load_specs(root: Path = PIPELINES_DIR) -> list[PipelineSpec]:
+def load_specs(root: Path = PIPELINES_DIR, layout=None) -> list[PipelineSpec]:
+    """Pipeline files with their ``${...}`` Databricks names resolved (see
+    mlops.databricks.layout: one place for the workspace names, defaults = hackathon)."""
+    from mlops.databricks.layout import Layout
+
+    layout = layout or Layout.from_env()
     specs = []
     for file in sorted(root.glob("*/pipeline.yaml")):
-        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data = yaml.safe_load(layout.substitute(file.read_text(encoding="utf-8")))
         specs.append(PipelineSpec(**data, folder=str(file.parent)))
     ids = [s.id for s in specs]
     if len(ids) != len(set(ids)):

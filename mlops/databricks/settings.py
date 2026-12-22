@@ -7,9 +7,13 @@ JSON file given by ``ARGOS_DBX_MODELS_FILE``), never in the services.
 |--------------------------------|--------------------------------------------------|
 | ``DATABRICKS_CONFIG_PROFILE``  | ``ARGOS`` (CLI OAuth profile; no token handled)  |
 | ``ARGOS_DBX_MODELS_FILE``      | none -> the DBX-00 POC model below               |
-| ``ARGOS_DBX_EXPERIMENTS``      | ``/Shared/ARGOS-POC/quality-demo`` (comma list)   |
-| ``ARGOS_DBX_CATALOG``          | ``workspace``                                    |
-| ``ARGOS_DBX_MONITORING_TABLE`` | ``workspace.argos_poc.drift_report``             |
+| ``ARGOS_DBX_EXPERIMENTS``      | ``<ARGOS_DBX_POC_ROOT>/quality-demo`` (comma list)|
+| ``ARGOS_DBX_CATALOG``          | ``workspace`` (see mlops.databricks.layout)       |
+| ``ARGOS_DBX_MONITORING_TABLE`` | ``<catalog>.<schema>.drift_report``               |
+
+Unity Catalog names and Volume paths of the models below are written for the hackathon
+workspace and moved to the configured catalog / schema / Volume (mlops.databricks.layout:
+ARGOS_DBX_CATALOG, ARGOS_DBX_SCHEMA, ARGOS_DBX_VOLUME).
 | ``ARGOS_DBX_WAREHOUSE_ID``     | first warehouse of the workspace                 |
 | ``ARGOS_DBX_WAREHOUSE_AUTOSTART`` | ``false``: monitoring never starts a warehouse |
 | ``ARGOS_DBX_CACHE_SECONDS``    | ``300`` (monitoring cache, avoids SQL polling)   |
@@ -112,6 +116,17 @@ DEFAULT_MODELS = [
 ]
 
 
+def localized(model: ManagedModel, layout) -> ManagedModel:
+    """A default model moved to the configured catalog / schema / Volume."""
+    return model.model_copy(
+        update={
+            "uc_name": layout.localize(model.uc_name),
+            "dataset_root": layout.localize(model.dataset_root),
+            "dataset_tables": [layout.localize(t) for t in model.dataset_tables],
+        }
+    )
+
+
 def _mlops_home() -> Path:
     return Path(os.environ.get("ARGOS_MLOPS_HOME", Path.home() / "ARGOS_MLOPS_LOCAL"))
 
@@ -151,19 +166,20 @@ class DatabricksSettings:
 
     @classmethod
     def from_env(cls) -> DatabricksSettings:
+        from mlops.databricks.layout import Layout
+
         env = os.environ
-        models = DEFAULT_MODELS
+        layout = Layout.from_env()
+        models = [localized(m, layout) for m in DEFAULT_MODELS]
         if env.get("ARGOS_DBX_MODELS_FILE"):
             raw = json.loads(Path(env["ARGOS_DBX_MODELS_FILE"]).read_text(encoding="utf-8"))
             models = [ManagedModel.model_validate(m) for m in raw]
-        experiments = env.get("ARGOS_DBX_EXPERIMENTS", "/Shared/ARGOS-POC/quality-demo")
+        experiments = env.get("ARGOS_DBX_EXPERIMENTS", f"{layout.poc_root}/quality-demo")
         return cls(
             profile=env.get("DATABRICKS_CONFIG_PROFILE", "ARGOS"),
-            catalog=env.get("ARGOS_DBX_CATALOG", "workspace"),
+            catalog=layout.catalog,
             experiments=tuple(e.strip() for e in experiments.split(",") if e.strip()),
-            monitoring_table=env.get(
-                "ARGOS_DBX_MONITORING_TABLE", "workspace.argos_poc.drift_report"
-            ),
+            monitoring_table=env.get("ARGOS_DBX_MONITORING_TABLE", layout.uc("drift_report")),
             warehouse_id=env.get("ARGOS_DBX_WAREHOUSE_ID") or None,
             warehouse_autostart=_truthy(env.get("ARGOS_DBX_WAREHOUSE_AUTOSTART")),
             cache_seconds=int(env.get("ARGOS_DBX_CACHE_SECONDS", 300)),

@@ -32,8 +32,8 @@ entrypoints:
   evaluate: intégré à l'entraînement
 outputs: [runs MLflow (2), versions Unity Catalog, tables Delta annotations / dataset_versions]
 mlflow:
-  experiment: /Shared/ARGOS-POC/quality-demo
-  registered_model: workspace.argos_poc.quality_demo
+  experiment: ${POC_ROOT}/quality-demo
+  registered_model: ${CATALOG}.${SCHEMA}.quality_demo
 evaluation:
   split: test
   independent: true

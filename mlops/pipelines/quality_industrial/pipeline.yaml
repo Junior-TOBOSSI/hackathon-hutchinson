@@ -52,19 +52,19 @@ compute:
 job:
   name: hovis-quality-industrial-training
   dataset_argument: null
-  runs_root: /Volumes/workspace/argos_poc/images/runs/hovis
-  code_root: /Volumes/workspace/argos_poc/images/runs/hovis/code
-  script: /Volumes/workspace/argos_poc/images/runs/hovis/code/mlops/pipelines/quality_industrial/run_pipeline.py
-  base_weights: /Volumes/workspace/argos_poc/images/runs/hovis/weights/yolo26n-cls.pt
-  launcher: /Shared/ARGOS-POC/run_volume_script
+  runs_root: ${RUNS_ROOT}
+  code_root: ${RUNS_ROOT}/code
+  script: ${RUNS_ROOT}/code/mlops/pipelines/quality_industrial/run_pipeline.py
+  base_weights: ${RUNS_ROOT}/weights/yolo26n-cls.pt
+  launcher: ${LAUNCHER}
 entrypoints:
   train: kit/train.py
   evaluate: kit/evaluer.py (split test indépendant)
   export: kit/export_onnx.py (si onnx / onnxruntime disponibles)
 outputs: [modele.pt, config_qualite702.yaml, rapport_entrainement.md, entrainement/results.csv, test/metriques.json, test/predictions.csv, test/rapport_evaluation.md, modele.onnx]
 mlflow:
-  experiment: /Shared/HOVIS/quality-industrial
-  registered_model: workspace.argos_poc.quality_industrial
+  experiment: ${EXPERIMENTS_ROOT}/quality-industrial
+  registered_model: ${CATALOG}.${SCHEMA}.quality_industrial
 evaluation:
   split: test
   independent: true
