@@ -66,7 +66,7 @@ Testée sous **Windows 10/11** (PowerShell).
 
 | Prérequis | Version |
 |---|---|
-| Python | 3.11 |
+| Python | **3.11** exactement (les versions plus récentes n'ont pas de paquet `torch` 2.5.1) ; `py -3.11` utilise le lanceur Windows |
 | Node.js | 20 ou plus (24 recommandé) |
 | Git et **Git LFS** | les poids des modèles et les vidéos sont stockés avec Git LFS |
 | Mémoire | 8 Go de RAM ; prévoir environ 4 Go libres pour deux postes simulés |
@@ -79,12 +79,12 @@ cd argos
 git lfs pull
 
 # 2. Environnement des postes (modèles de vision, CPU)
-python -m venv .venv
+py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
 .venv\Scripts\python.exe -m pip install -e ".[dev,quality,workstation,safety]"
 
 # 3. Environnement de l'espace AI Leader (MLflow, Databricks), séparé
-python -m venv .venv-mlops
+py -3.11 -m venv .venv-mlops
 .venv-mlops\Scripts\python.exe -m pip install -r mlops\requirements-lock.txt
 .venv-mlops\Scripts\python.exe -m pip install -e . --no-deps
 
