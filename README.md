@@ -1,129 +1,257 @@
-# visionhub — vision industrielle multi-modèles
+<p align="center">
+  <img src="argos-ui/public/img/argos-logo-dark.png" alt="ARGOS" height="72">
+</p>
 
-Hackathon **ESIGELEC × Hutchinson**, sujet « AI & Industrial Vision ».
+<h1 align="center">ARGOS — vision industrielle au poste de production</h1>
 
-Un système de vision au poste de production, organisé en plateforme commune. Trois cas d'usage s'y branchent :
+<p align="center">
+  Hackathon ESIGELEC × Hutchinson, sujet « AI &amp; Industrial Vision »
+</p>
 
-| Cas d'usage | Question posée | Type de modèle visé |
+ARGOS surveille un poste de production avec une caméra et des modèles de vision qui tournent **sur place, sans cloud**. Il répond à trois questions :
+
+| Cas d'usage | Question | Modèle |
 |---|---|---|
-| `quality` | La pièce est-elle conforme ? | détection d'anomalies (PatchCore, EfficientAD — Anomalib) |
-| `workstation` | Le poste est-il configuré comme la référence ? | détection d'objets (YOLO — Ultralytics) |
-| `safety` | Les EPI sont-ils portés ? Un téléphone est-il utilisé ? | détection d'objets (YOLO — Ultralytics) |
+| **Qualité** | La pièce est-elle conforme ? | classifieur YOLO26n-cls entraîné sur les photos de pièces Hutchinson (OK / NOK) |
+| **Poste de travail (5S)** | Le poste est-il rangé comme sa référence ? | normalité statistique apprise sur des photos conformes, alignement SIFT/RANSAC, zones, détecteur YOLO26 |
+| **Sécurité (EPI)** | L'opérateur porte-t-il ses EPI ? Utilise-t-il un téléphone ? | détecteur YOLO26s entraîné sur le jeu public SH17, visages floutés |
 
-Pour l'instant, chaque cas d'usage tourne avec un **faux analyseur** : la chaîne complète fonctionne sans données, sans caméra et sans GPU. Chaque binôme le remplacera par son vrai modèle **sans toucher au reste du code**.
+Chaque résultat devient une décision **conforme / à vérifier / anomalie**, affichée sur trois écrans :
+- l'**Opérateur**, au poste ;
+- le **Superviseur** (team leader), pour toute la cellule, avec des alertes qui restent affichées jusqu'à leur traitement ;
+- l'**AI Leader**, pour piloter le cycle de vie des modèles sur Databricks : jeux de données versionnés, entraînements, registre, déploiement, surveillance, réentraînement.
 
-## Démarrage en moins de 5 minutes
+---
 
-### Avec Docker (recommandé)
+## Sommaire
 
-```bash
-git clone <url-du-depot> && cd <dossier>
-docker compose up --build
+1. [Architecture](#architecture)
+2. [Installation](#installation)
+3. [Lancer la démo](#lancer-la-démo)
+4. [Espace AI Leader et Databricks](#espace-ai-leader-et-databricks)
+5. [Résultats et limites](#résultats-et-limites)
+6. [Organisation du dépôt](#organisation-du-dépôt)
+7. [Tests et qualité](#tests-et-qualité)
+8. [Sécurité et confidentialité](#sécurité-et-confidentialité)
+9. [Licences et composants tiers](#licences-et-composants-tiers)
+10. [Pistes pour la suite](#pistes-pour-la-suite)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Poste["Au poste (un serveur par poste)"]
+        CAM["Caméra / photos / vidéo"] --> Q["Qualité"] & W["Poste 5S"] & S["EPI"]
+        Q & W & S --> D["Décision<br/>conforme · à vérifier · anomalie"]
+    end
+    D --> C["Serveur de cellule<br/>agrégation, alertes"]
+    C <--> UI["Interface ARGOS<br/>Opérateur · Superviseur · AI Leader"]
+    C -- "cycle de vie des modèles" --> M["Serveur AI Leader"]
+    M <--> DBX[("Databricks<br/>Unity Catalog · MLflow · Jobs")]
 ```
 
-- Tableau de bord : <http://localhost:8501>
-- API et documentation interactive : <http://localhost:8000/docs>
+- **Au poste**, les modèles tournent sur CPU, hors ligne : aucune image ne quitte le site.
+- **Databricks** ne sert qu'à l'espace AI Leader. Sans lui, tout le reste fonctionne.
+- Tous les modèles respectent la même interface (`Analyzer`). Remplacer un modèle ne touche pas au reste du code.
 
-Si le port 8000 ou 8501 est déjà pris, copiez `.env.example` vers `.env` et changez `API_PORT` ou `DASHBOARD_PORT`.
+Détails : [docs/architecture.md](docs/architecture.md) · contrats de données : [docs/integration-contracts.md](docs/integration-contracts.md) · moteur de production : [docs/production-engine.md](docs/production-engine.md) · référence des API : [docs/api/](docs/api/).
 
-Commandes utiles :
+---
 
-| Action | Commande |
+## Installation
+
+Testée sous **Windows 10/11** (PowerShell).
+
+| Prérequis | Version |
 |---|---|
-| Tests + lint | `docker compose run --rm tests` |
-| Prendre en compte une modification de code | `docker compose restart api` (le code est monté dans le conteneur) |
-| Repartir de zéro (efface les événements) | `docker compose down -v` |
+| Python | 3.11 |
+| Node.js | 20 ou plus (24 recommandé) |
+| Git et **Git LFS** | les poids des modèles et les vidéos sont stockés avec Git LFS |
+| Mémoire | 8 Go de RAM ; prévoir environ 4 Go libres pour deux postes simulés |
 
-### Sans Docker (Python 3.11+)
+```powershell
+# 1. Récupérer le code ET les fichiers lourds (poids, vidéos)
+git lfs install
+git clone <url-du-dépôt> argos
+cd argos
+git lfs pull
 
-```bash
+# 2. Environnement des postes (modèles de vision, CPU)
 python -m venv .venv
-# Windows : .venv\Scripts\activate     Linux/macOS : source .venv/bin/activate
-pip install -e ".[dashboard,dev]"
-python -m visionhub.demo        # API + tableau de bord ; Ctrl+C pour arrêter
-pytest                          # tests, dont le test de contrat
-ruff check . && ruff format .   # lint et formatage
+.venv\Scripts\python.exe -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python.exe -m pip install -e ".[dev,quality,workstation,safety]"
+
+# 3. Environnement de l'espace AI Leader (MLflow, Databricks), séparé
+python -m venv .venv-mlops
+.venv-mlops\Scripts\python.exe -m pip install -r mlops\requirements-lock.txt
+.venv-mlops\Scripts\python.exe -m pip install -e . --no-deps
+
+# 4. Interface
+cd argos-ui
+npm ci
+cd ..
 ```
 
-## Ce que montre la démo
+**Versions testées** : ultralytics 8.4.219, torch 2.5.1 (CPU), opencv 4.11, numpy 1.26.
 
-- Des images synthétiques passent dans les trois analyseurs, deux fois par seconde.
-- Chaque résultat reçoit une décision : 🟢 `conforme`, 🟠 `a_verifier` ou 🔴 `anomalie`.
-- Le tableau de bord affiche :
-  - le flux des événements, filtrable par cas d'usage ;
-  - les compteurs par cas d'usage et par décision ;
-  - la file des cas « à vérifier », avec deux boutons (**Conforme** / **Défaut**) ;
-  - un curseur à deux poignées par cas d'usage pour régler les seuils à chaud.
+**Pas d'envoi vers Ultralytics** : pour qu'aucune requête ne parte vers ses serveurs, définissez `YOLO_OFFLINE=1` et lancez `yolo settings sync=False`.
+
+**Réglages locaux** : copiez [hovis.local.env.example](hovis.local.env.example) en `hovis.local.env`. Ce fichier n'est jamais versionné. Il sert surtout à l'espace AI Leader (voir plus bas).
+
+---
+
+## Lancer la démo
+
+```powershell
+.\demo\start.ps1 -Stations 2 -Mode auto -Workstations machine_cell -Videos video3 -VideoSpeed 0.5
+```
+
+L'interface s'ouvre sur **http://localhost:5173**. Chaque serveur démarre dans sa propre fenêtre. Pour tout arrêter, fermez ces fenêtres.
+
+| Option | Effet |
+|---|---|
+| `-Stations 1..6` | nombre de postes actifs dans la cellule C3 (C3·P06, P01, P02…) |
+| `-Mode auto` / `manuel` | une pièce NOK est mise au rebut sans arrêt de la ligne, ou attend la confirmation de l'opérateur |
+| `-Workstations a,b` | poste de travail vérifié par chaque poste : `machine_cell_variant`, `press_cell`, `electrical_bench`, `machine_cell`, `cnc_cell` ; `:nok` = démarre avec un objet mal placé |
+| `-Videos video1,video3` | une vidéo à la place de la webcam pour l'analyse EPI, un fichier par poste (`data/raw/safety/videos/`) |
+| `-VideoSpeed 0.5` | vitesse de lecture des vidéos (de 0,1 à 4) |
+| `-NoSafety` / `-NoAiLeader` | sans analyse EPI / sans serveur AI Leader |
+| `-Here` | tous les serveurs dans le même terminal (Ctrl+C arrête tout) |
+
+**Dans l'interface :**
+- **Connexion** :
+  - n'importe quel identifiant ouvre l'écran opérateur ;
+  - `c.diaz@hutchinson.com` ouvre la vue superviseur.
+- **Lancer un poste** : clic sur le logo ARGOS de son écran.
+- **Raccourcis** :
+  - **Ctrl+M** : opérateur ↔ superviseur ;
+  - **Ctrl+P** : poste suivant ;
+  - **Ctrl+O** : espace AI Leader.
+- **Vidéo** : bouton caméra « Lancer la vidéo » sur un poste qui a une vidéo.
+
+Toutes les commandes : [demo/COMMANDES.md](demo/COMMANDES.md) · déroulé et réglages : [demo/README.md](demo/README.md).
+
+---
+
+## Espace AI Leader et Databricks
+
+L'espace AI Leader (Ctrl+O) pilote le cycle de vie des modèles :
+- **Jeux de données** : versions immuables, vérification de chaque fichier par empreinte SHA-256, brouillons ;
+- **Entraînement** : choix du pipeline, du jeu et de l'environnement (serverless CPU), puis suivi, métriques et téléchargement des artefacts ;
+- **Registre** : versions candidates, approbation humaine, comparaison ;
+- **Déploiement**, **Surveillance** et **Réentraînement**.
+
+Il s'appuie sur votre espace Databricks. Le guide [docs/databricks.md](docs/databricks.md) décrit comment s'y connecter, régler les noms (catalogue, schéma, volume), puis installer l'espace avec le script `mlops.scripts.setup_databricks`. Ce script ne fait que vérifier tant qu'on ne lui donne pas les trois confirmations, et il ne lance jamais d'entraînement.
+
+**Garde-fous :**
+- **Lancement manuel uniquement** : un entraînement ne part que depuis l'interface, après des contrôles et avec une clé anti-doublon. Il faut aussi `HOVIS_TRAINING_REMOTE=1` dans `hovis.local.env`.
+- **Pas de planificateur** : le réentraînement automatique est désactivé.
+- **Décision humaine** : un nouveau modèle reste **candidat**. Il n'est jamais approuvé, promu ni déployé automatiquement.
+
+Documentation détaillée du module : [mlops/README.md](mlops/README.md).
+
+---
+
+## Résultats et limites
+
+Les chiffres ci-dessous viennent des mesures des groupes. **Les données industrielles et les données synthétiques sont distinguées.**
+
+| Cas d'usage | Données | Mesure | Résultat |
+|---|---|---|---|
+| Qualité, modèle 3 classes v1 (au poste) | photos de pièces Hutchinson | validation, seuil choisi sur ces mêmes photos (optimiste) | 67/67 NOK arrêtées, 0/103 OK rejetées |
+| Qualité, modèle binaire réentraîné via ARGOS | photos Hutchinson, pli 0, **test indépendant** (167 photos) | exactitude · rappel NOK · faux rejets | **77,8 %** · **85,1 %** · 28,0 % |
+| Poste de travail 5S | jeux pilotes **synthétiques** (4 postes × 10 photos) | validation croisée | 19/20 anomalies signalées, 0/20 fausse alerte |
+| EPI | jeu public SH17, validation (810 images) | mAP50 moyen YOLO26s | 0,70 (gants 0,62, lunettes 0,68, chaussures 0,65, casque 0,68) |
+
+**Limites à connaître :**
+- **Qualité** : le test indépendant donne encore **28 % de faux rejets**. Il faut plus de photos et un réglage du seuil avec l'atelier.
+- **Poste de travail 5S** : ce sont des jeux **pilotes synthétiques**, aux libellés indicatifs. Ils démontrent la méthode, ce n'est **pas un chiffre de performance**. Une seule anomalie est manquée (objet manquant sur `machine_cell`), parce qu'elle est indiscernable des photos conformes.
+- **EPI** : sur une image isolée, environ un EPI sur deux n'est pas vu (rappel de 0,45 à 0,60). Trois mécanismes limitent les fausses alertes :
+  - un EPI n'est déclaré absent que si la partie du corps qu'il protège est visible ;
+  - une alerte demande que le problème soit vu sur 2 des 3 dernières images ;
+  - une preuve faible donne « à vérifier », pas « anomalie ».
+
+  **Le taux de fausses alertes sur l'atelier n'est pas encore mesuré.** Le jeu SH17 n'autorise pas l'usage commercial : en production, il faut réentraîner sur des images de l'usine.
+- **Temps d'analyse** sur un PC portable, en CPU : environ 80 ms par image pour l'EPI, environ 0,5 s par photo de poste.
+
+Détails par cas d'usage : [usecases/quality](usecases/quality/README.md) · [usecases/workstation](usecases/workstation/README.md) · [usecases/safety](usecases/safety/README.md) ([questions du client](usecases/safety/REPONSES_CLIENT.md)).
+
+---
 
 ## Organisation du dépôt
 
 ```
-visionhub/            socle commun : contrats, décision, registre, chaîne d'analyse, API
-  contracts.py        ← les schémas de données (cœur du dépôt)
-  production/         ARGOS Production Engine : cycles PLC, pièces, shifts, corrections, KPI
-  argos_app.py        point d'entrée TEMPORAIRE : API historique + /production
-  integration/        contrats ARGOS partagés : Edge→Core, Core, MLOps, PPE/Behavior, fixtures
-frontend/             ARGOS Frontend (React) : espaces Opérateur, Superviseur, AI Leader
-mlops/                ARGOS MLOps (DVC, MLflow) : périmètre et contrats
+argos-ui/            interface React : écrans Opérateur, Superviseur, AI Leader
+demo/                lancement de la démo : serveurs de poste et de cellule, scripts PowerShell
 usecases/
-  quality/            ← binôme qualité
-  workstation/        ← binôme poste de travail
-  safety/             ← binôme sécurité
-    README.md         contrat d'entrée/sortie et marche à suivre pour brancher un vrai modèle
-    AGENTS.md         journal du binôme (décisions, questions, résultats), lu par les assistants IA
-    analyzer.py       faux analyseur
-    config.yaml       classe chargée, seuils, paramètres
-    notebooks/        expérimentations
-    tests/
-dashboard/app.py      tableau de bord Streamlit (aucune logique métier)
-tests/                tests du socle, dont test_contract.py
-data/                 données et poids, versionnés (Git LFS pour poids et vidéos, voir data/README.md)
-docs/architecture.md  architecture en une page
-docs/production-engine.md  ARGOS Production Engine (cycles, verdicts, KPI, endpoints)
-docs/integration-contracts.md  contrats d'intégration des cinq groupes et catalogue des endpoints
-docs/team-workstreams.md   répartition des groupes : branches, périmètres, livrables, tests
+  quality/           modèle Qualité (YOLO26n-cls) et ses tests
+  workstation/       modèle Poste de travail 5S, définition des postes (stations/*.yaml)
+  safety/            modèle EPI / téléphone, outils d'entraînement et d'évaluation
+visionhub/           socle : contrats de données, décision, registre des modèles, API, moteur de production
+mlops/               espace AI Leader : jeux de données, entraînements, registre, déploiement, surveillance
+  pipelines/         un dossier par pipeline d'entraînement (pipeline.yaml + code du groupe)
+  scripts/           installation de l'espace Databricks
+data/                photos, vidéos et poids des modèles (Git LFS), voir data/README.md
+docs/                architecture, contrats, référence des API, guide Databricks
+tests/               tests du socle, dont le test de contrat des modèles
+archive/             prototypes et notes de travail du hackathon, conservés pour traçabilité
 ```
 
-Les paramètres se règlent par variables d'environnement (`.env`), toutes documentées dans [.env.example](.env.example). Pour changer de source d'images, par exemple : `SOURCE=folder` et `SOURCE_PATH=data/test/quality`.
+**Ancien nom : HOVIS.** C'était le nom de code du projet pendant le hackathon. Il subsiste dans quelques noms techniques, laissés tels quels pour ne rien casser : variables `HOVIS_*`, en-têtes HTTP `X-HOVIS-*`, journaux de développement de `mlops/docs/`.
 
-## Règles d'équipe
+---
 
-1. **Une branche par binôme** : `quality`, `workstation`, `safety`. On ne pousse jamais directement sur `main`.
-2. **Pull request vers `main`**, relue par une autre personne de l'équipe. La CI (ruff + pytest) doit être verte.
-3. **Le test de contrat est obligatoire** : `pytest tests/test_contract.py` doit passer **en local, avec votre vrai modèle**, avant d'ouvrir la PR. En CI, il est ignoré uniquement si les poids ou la bibliothèque du modèle manquent.
-4. **Chaque binôme travaille dans son dossier** `usecases/<cas>/`. Toute modification de `visionhub/` (contrats, décision, registre, API) se discute d'abord avec l'équipe.
-5. **Données et poids versionnés** dans `data/` depuis le 2026-11-27, avec l'accord de Hutchinson ; poids et vidéos via **Git LFS** (`git lfs install` une fois par machine). Toute nouvelle donnée client doit avoir le même accord avant d'être poussée. Aucune autre donnée n'est envoyée vers un service externe.
-6. **Vie privée** : aucun visage stocké ni affiché, aucune identification de personne.
-7. Tenir à jour le `README.md` et l'`AGENTS.md` de son cas d'usage.
-
-## Assistants de code
-
-`AGENTS.md` (racine et dossiers de cas d'usage), `CLAUDE.md` et `.github/copilot-instructions.md` donnent le contexte et les règles aux assistants (Claude Code, Cursor, Copilot…). Pour ChatGPT, collez le contenu d'`AGENTS.md` en début de conversation.
-
-## Lancer les simulations (démo HOVIS)
-
-Dans PowerShell, à la racine du dépôt. Toutes les options : [demo/COMMANDES.md](demo/COMMANDES.md) ; fonctionnement : [demo/README.md](demo/README.md).
+## Tests et qualité
 
 ```powershell
-.\demo\start.ps1                                    # 1 poste actif (C3·P06), mode manuel
-.\demo\start.ps1 -Stations 3                        # 3 postes actifs, les autres « Pas d'activité »
-.\demo\start.ps1 -Stations 2 -Mode auto             # 2 postes, une pièce NOK n'arrête pas la ligne
-.\demo\start.ps1 -Stations 2 -Mode manuel           # une pièce NOK attend CONFIRMER / LAISSER PASSER
-.\demo\start.ps1 -Stations 2 -Mode auto -Here       # tous les serveurs dans ce terminal (Ctrl+C arrête tout)
-.\demo\start.ps1 -Stations 2 -Workstations press_cell:nok,electrical_bench   # poste de travail de chaque poste
-.\demo\start.ps1 -Stations 2 -Mode auto -Videos video3                       # vidéo à la place de la webcam (C3·P06)
-.\demo\start.ps1 -Stations 2 -Mode auto -Videos video1,video2                # une vidéo par poste
-.\demo\start.ps1 -Stations 2 -Mode auto -Videos ",video3"                    # vidéo sur C3·P01, webcam sur C3·P06
-.\demo\start.ps1 -Stations 2 -Videos video3 -VideoSpeed 0.5                  # vidéo deux fois plus lente
-.\demo\start.ps1 -NoSafety                          # sans l'analyse webcam EPI
-.\demo\start.ps1 -NoAiLeader                        # sans le serveur AI leader (Databricks)
-.\demo\start.bat -Stations 2 -Mode auto             # même chose par le .bat
-powershell -ExecutionPolicy Bypass -File demo\start.ps1 -Stations 2 -Mode auto   # si PowerShell refuse le script
+.venv\Scripts\python.exe -m pytest tests usecases            # socle et modèles (environnement des postes)
+.venv-mlops\Scripts\python.exe -m pytest mlops/tests         # espace AI Leader
+ruff check . ; ruff format --check .                          # lint et formatage
+cd argos-ui ; npm run build ; node --test tests/*.test.ts     # interface
 ```
 
-Git Bash / Linux : `./demo/start.sh 2 auto press_cell:nok,electrical_bench` (postes, mode, postes de travail) ; `VIDEO_SPEED=0.5` devant pour la vitesse des vidéos.
+- **Résultat sur cette version** : tous les tests passent, avec 0 échec.
+- **Test de contrat** (`tests/test_contract.py`) : il vérifie que chaque modèle déclaré respecte l'interface commune.
+- **CI** : l'intégration continue GitHub (`.github/workflows/ci.yml`) lance le lint, les tests et la construction de l'interface.
 
-- Postes de travail (`-Workstations`) : `machine_cell_variant`, `press_cell`, `electrical_bench`, `machine_cell`, `cnc_cell` (même décor que les vidéos) ; `:nok` = démarre avec un objet dans le passage (NOK, NOK puis OK).
-- Vidéos (`-Videos`) : un nom rangé dans `data/raw/safety/videos/` (`video1`, `video2`, `video3`) ou un chemin ; une par poste actif, dans l'ordre C3·P06, C3·P01…
-- Dans l'interface (http://localhost:5173) : n'importe quel identifiant = opérateur ; **logo ARGOS** = lancer le poste affiché ; **Ctrl+M** = vue superviseur ; **Ctrl+P** = poste suivant ; **Ctrl+O** = espace AI leader ; bouton caméra **Lancer la vidéo** quand le poste a une vidéo.
-- Lancer tous les postes d'un coup : `curl.exe -X POST http://localhost:8000/api/scenario/restart`.
+---
+
+## Sécurité et confidentialité
+
+- **Aucune donnée ne quitte le site** : l'analyse au poste est locale. Seul l'espace AI Leader échange avec Databricks : jeux de données publiés volontairement, entraînements, modèles.
+- **Visages** : ils sont floutés avant tout affichage. Aucune image de personne n'est enregistrée, et aucune personne n'est identifiée. Le contrat de données Sécurité ne contient aucun champ d'identité.
+- **Aucun secret dans le dépôt** : la connexion Databricks passe par le CLI officiel (OAuth), et les réglages locaux restent dans `hovis.local.env`, non versionné.
+- **Réseau** : tous les serveurs écoutent sur `127.0.0.1` uniquement. **Il n'y a pas d'authentification réelle** : la connexion à l'interface est une démonstration. C'est à prévoir avant tout déploiement en réseau.
+- **Données Hutchinson** : elles sont versionnées dans `data/` avec l'accord de Hutchinson. Voir [data/README.md](data/README.md).
+
+---
+
+## Licences et composants tiers
+
+| Composant | Licence | Conséquence |
+|---|---|---|
+| [Ultralytics](https://github.com/ultralytics/ultralytics) (YOLO26, YOLOv8, YOLOE) | **AGPL-3.0** | un usage en production impose soit de publier le code du service, soit une **licence commerciale Ultralytics** |
+| Jeu de données [SH17](https://github.com/ahmadmughees/SH17dataset) (modèle EPI) | **CC BY-NC-SA 4.0** | pas d'usage commercial : réentraîner le modèle EPI sur des images de l'usine |
+| MobileCLIP2 (`data/models/workstation/mobileclip2_b.ts`, option YOLOE) | licence Apple, à vérifier | optionnel : non utilisé par défaut |
+| PyTorch, OpenCV, FastAPI, React, MLflow, SDK Databricks | licences permissives (BSD, Apache 2.0, MIT) | sans contrainte particulière |
+
+**Licence du code ARGOS : à définir** entre l'ESIGELEC, l'équipe et Hutchinson. Le dépôt ne contient pas encore de fichier `LICENSE`.
+
+---
+
+## Pistes pour la suite
+
+1. **Pilote sur site** :
+   - mesurer les fausses alertes EPI et les faux rejets Qualité sur l'atelier ;
+   - fixer les seuils avec les responsables production et sécurité.
+2. **Données de l'usine** :
+   - réentraîner le modèle EPI (ce qui lève la contrainte SH17) ;
+   - compléter les photos Qualité (annotations 3 classes) ;
+   - photographier les vrais postes pour le 5S.
+3. **Industrialisation** :
+   - authentification réelle et gestion des rôles ;
+   - déploiement des modèles sur les PC des postes depuis le registre ;
+   - remontée des retours opérateurs vers la surveillance des modèles.
+4. **Licences** : choisir entre une licence commerciale Ultralytics et la publication du code (AGPL-3.0).

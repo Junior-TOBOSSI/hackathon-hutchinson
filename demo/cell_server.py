@@ -1,4 +1,4 @@
-"""HOVIS demo: the server of cell C3 (port 8000), in front of one server per station.
+"""ARGOS demo: the server of cell C3 (port 8000), in front of one server per station.
 
     ACTIVE_STATIONS=3 python -m uvicorn demo.cell_server:app --port 8000
     # normally started by demo/start.ps1 -Stations 3
@@ -51,7 +51,7 @@ FIRST_KO_AT = int(os.environ.get("FIRST_KO_AT", "4"))  # a station's part n° 4:
 parts: dict = {"count": 0, "ko": [], "first_due": True}
 parts_lock = threading.Lock()  # sync routes run in parallel threads: one part number each
 
-app = FastAPI(title="HOVIS cell C3")
+app = FastAPI(title="ARGOS cell C3")
 client = httpx.AsyncClient(timeout=10)
 
 

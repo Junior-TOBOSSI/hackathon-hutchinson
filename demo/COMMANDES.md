@@ -1,4 +1,4 @@
-# Démo HOVIS : les commandes
+# Démo ARGOS : les commandes
 
 Toutes les commandes se lancent dans PowerShell, **à la racine du dépôt** (`J:\Hackathon_Hutchinson`).
 Détails : [README.md](README.md).

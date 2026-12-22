@@ -1,6 +1,6 @@
-"""Translate safety results into HOVIS station issues (argos-ui ``StationIssue``).
+"""Translate safety results into ARGOS station issues (argos-ui ``StationIssue``).
 
-The HOVIS interface (argos-ui/src/api/types.ts) shows, for each station, a list of current
+The ARGOS interface (argos-ui/src/api/types.ts) shows, for each station, a list of current
 problems:
 
     { id, category: "SECURITE_EPI" | "COMPORTEMENT", label, instruction, since }

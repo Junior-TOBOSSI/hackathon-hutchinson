@@ -27,7 +27,7 @@ export default function Login() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--navy)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
-      {/* Logo complet de la charte HOVIS (symbole | HOVIS + signature) sur fond marine. */}
+      {/* Logo complet de la charte ARGOS (symbole | ARGOS + signature) sur fond marine. */}
       <div className="login-logo">
         <HovisLogo size={96} tone="light" tagline />
       </div>

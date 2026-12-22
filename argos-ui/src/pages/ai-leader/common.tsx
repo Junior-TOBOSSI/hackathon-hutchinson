@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-/* Briques visuelles de l'espace AI Leader, construites sur le thème HOVIS existant
+/* Briques visuelles de l'espace AI Leader, construites sur le thème ARGOS existant
    (classes card / pill / btn / muted / h2 et variables de couleur). */
 
 export type Section = 'overview' | 'datasets' | 'training' | 'registry' | 'deployment' | 'monitoring';

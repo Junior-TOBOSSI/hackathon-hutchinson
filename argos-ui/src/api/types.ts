@@ -1,4 +1,4 @@
-// Contrat de données entre le backend et l'interface HOVIS.
+// Contrat de données entre le backend et l'interface ARGOS.
 // Chaque type correspond à la réponse d'un endpoint décrit dans client.ts.
 // Règle RGPD : aucune image de personne n'est envoyée aux écrans team leader et AI Leader,
 // sauf quand le team leader consulte l'écran d'un poste (même vue que l'opérateur, visage flouté).

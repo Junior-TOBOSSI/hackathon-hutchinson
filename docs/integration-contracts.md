@@ -4,14 +4,14 @@ Référence commune des cinq groupes. Les contrats sont **du code** (Pydantic) ;
 
 | Domaine | Code source | Schémas exportés |
 |---|---|---|
-| Inférence (historique, protégé) | `visionhub/contracts.py`, `visionhub/analyzer.py` | `frontend/openapi/edge.openapi.json` |
-| Production Engine (Edge) | `visionhub/production/contracts.py` | `frontend/openapi/edge.openapi.json` |
-| Vision PPE / Behavior | `visionhub/integration/vision.py`, `safety_composite.py` | `frontend/openapi/contracts.openapi.json` |
+| Inférence (historique, protégé) | `visionhub/contracts.py`, `visionhub/analyzer.py` | `docs/api/edge.openapi.json` |
+| Production Engine (Edge) | `visionhub/production/contracts.py` | `docs/api/edge.openapi.json` |
+| Vision PPE / Behavior | `visionhub/integration/vision.py`, `safety_composite.py` | `docs/api/contracts.openapi.json` |
 | Edge → Core | `visionhub/integration/edge_events.py` | idem |
 | Core (lecture UI) | `visionhub/integration/core_api.py` | idem |
 | MLOps | `visionhub/integration/mlops.py` | idem |
 
-Après toute modification d'un contrat : `python -m visionhub.integration.export` puis `cd frontend && npm run gen:api`. Le test `tests/baseline/test_integration_contracts.py::test_exported_artifacts_are_up_to_date` échoue tant que ce n'est pas fait.
+Après toute modification d'un contrat : `python -m visionhub.integration.export` (fichiers régénérés dans `docs/api/`). Le test `tests/baseline/test_integration_contracts.py::test_exported_artifacts_are_up_to_date` échoue tant que ce n'est pas fait.
 
 ---
 
@@ -153,7 +153,7 @@ Tant que cet ajout n'est pas validé, chaussures, écouteurs, zones et comportem
 | `camera_id`, `cycle_id`, `part_id`, `use_case`, `model_name`, `model_version`, `score`, `decision`, `verdict` | en-têtes d'indexation (facultatifs selon le type) |
 | `payload` | union typée discriminée par `kind` ; doit correspondre à `event_type` |
 
-Exemple complet : `frontend/src/mocks/fixtures/integration/edge-event-batch.json`.
+Exemple complet : `docs/api/fixtures/integration/edge-event-batch.json`.
 
 ### 3.2 Synchronisation (à développer par l'intégration)
 
@@ -182,7 +182,7 @@ Règles : l'Edge **refuse** un paquet dont le sha256 ne correspond pas ; un dép
 
 ## 5. Catalogue des endpoints
 
-Légende : ✅ implémenté · 🛠️ à développer · 🧪 simulé (mode mock frontend).
+Légende : ✅ implémenté · 🛠️ à développer · 🧪 simulé.
 
 ### Edge (un par poste, `visionhub.argos_app:app`, port 8000)
 
@@ -215,7 +215,7 @@ Légende : ✅ implémenté · 🛠️ à développer · 🧪 simulé (mode mock
 
 ## 6. Frontend
 
-`frontend/` : un seul React (Vite, TypeScript, Tailwind, TanStack Query, Plotly), trois espaces `/operator` (API **Edge**), `/supervisor` et `/ai-leader` (API **Core**). Types **générés** depuis les OpenAPI (`src/api/generated`, ne jamais éditer). Mode `mock` par défaut (fixtures validées) ; mode `live` via le proxy Vite (`/edge-api`, `/core-api`), sans CORS côté backends. Voir `frontend/README.md`.
+`argos-ui/` : l'interface React (Vite, TypeScript) des écrans Opérateur, Superviseur et AI Leader. Le premier prototype (`frontend/`, types générés depuis les OpenAPI) est conservé dans `archive/frontend/`.
 
 ## 7. Ce qui reste du ressort de l'intégration (Edge/Core)
 

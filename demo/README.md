@@ -1,4 +1,4 @@
-# Démo HOVIS : prise de poste, puis qualité pièce par pièce, sur 1 à 6 postes
+# Démo ARGOS : prise de poste, puis qualité pièce par pièce, sur 1 à 6 postes
 
 > Toutes les commandes en un coup d'œil : [COMMANDES.md](COMMANDES.md).
 

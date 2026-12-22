@@ -2,7 +2,7 @@ import { deploymentApi } from '../../api/deployment';
 import { useResource } from './data';
 
 // These resources use the existing AI Leader store: last valid response survives a failed refresh.
-// fetchedAt here is the HOVIS API read time; Databricks freshness comes from the MLOps resources.
+// fetchedAt here is the ARGOS API read time; Databricks freshness comes from the MLOps resources.
 const read = <T,>(fn: (signal: AbortSignal) => Promise<T>) =>
   ({ signal }: { signal: AbortSignal }) => fn(signal).then((data) => ({
     data, meta: { fetchedAt: new Date().toISOString(), cache: null },

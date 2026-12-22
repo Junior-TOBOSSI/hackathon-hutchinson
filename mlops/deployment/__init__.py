@@ -1,1 +1,1 @@
-"""Model approval and Databricks Serving operations for HOVIS."""
+"""Model approval and Databricks Serving operations for ARGOS."""

@@ -91,12 +91,12 @@ Exemple d'événement produit (`GET /events?use_case=quality`) :
    ```
 
 5. **Vérifier** : `pytest tests/test_contract.py usecases/quality/tests`. Le test de contrat doit passer en local, **avec vos poids**. Adaptez `tests/test_quality.py`, qui teste le faux analyseur.
-6. **Relancer la démo** : `docker compose restart api`, ou `python -m visionhub.demo`.
+6. **Relancer la démo** : `.\demo\start.ps1` (démo complète), ou `docker compose restart api` (API d'inférence seule).
 
 Pour tester sur des images réelles sans caméra : `SOURCE=folder` et `SOURCE_PATH=data/test/quality` dans `.env`. Vous pouvez aussi envoyer une image à `POST /analyze?use_case=quality` depuis <http://localhost:8000/docs>.
 
 ## Points d'attention
-- **Normaliser le score** dans [0, 1] de façon stable. Par exemple, avec un min/max mesuré sur un jeu de validation conforme. Notez la méthode dans `AGENTS.md`.
+- **Normaliser le score** dans [0, 1] de façon stable. Par exemple, avec un min/max mesuré sur un jeu de validation conforme. Documentez la méthode dans ce README.
 - **Seuils** : choisissez `low` et `high` sur un jeu de validation, **jamais sur `data/test/`**.
 - Anomalib installe `opencv-python`, qui peut entrer en conflit avec `opencv-python-headless`. En cas d'erreur à l'import de `cv2` : `pip uninstall -y opencv-python opencv-python-headless && pip install opencv-python-headless`.
 - Le faux analyseur reste disponible : remettez l'ancienne ligne `analyzer_class` pour revenir en arrière.

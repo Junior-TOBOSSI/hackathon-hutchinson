@@ -465,7 +465,7 @@ def activity(c, p: Partial, limit: int = 40) -> dict[str, Any]:
                 add(
                     d.created_at,
                     "decision",
-                    "Registre HOVIS (décisions)",
+                    "Registre ARGOS (décisions)",
                     f"{m.uc_name} v{v} : {d.decision}",
                     d.reason,
                     d.status,

@@ -2,7 +2,7 @@
 
     uvicorn visionhub.argos_app:app
 
-It exists because ``visionhub/api.py`` is protected (see AGENTS.md). Once the team agrees,
+It exists because ``visionhub/api.py`` is a protected contract file. Once the team agrees,
 two lines in ``create_app`` (import + ``install_production(app, settings)``) replace this
 file, which can then be deleted.
 """

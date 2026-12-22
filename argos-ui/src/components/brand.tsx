@@ -1,5 +1,5 @@
 /*
- * Identité HOVIS, redessinée en SVG d'après la fiche de construction de la charte
+ * Identité ARGOS, redessinée en SVG d'après la fiche de construction de la charte
  * (grille 120 × 120 u) : deux fûts 4,5 × 84 u, une lentille faite de deux arcs
  * R 48,6 u sur un axe incliné à 10°, une ouverture Ø 15 u (trait 1,2 u) et un
  * point de détection Ø 6,8 u en Rouge Signal.

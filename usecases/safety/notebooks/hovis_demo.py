@@ -1,4 +1,4 @@
-"""Local demo: real Safety model on the webcam -> HOVIS operator screen (argos-ui).
+"""Local demo: real Safety model on the webcam -> ARGOS operator screen (argos-ui).
 
 Not part of the platform: a small server with the few endpoints the argos-ui Operator page
 needs in live mode, to test the Safety model end to end on a laptop.

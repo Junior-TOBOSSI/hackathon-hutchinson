@@ -1,5 +1,5 @@
 ﻿<#
-Démarre la démo HOVIS : un serveur PAR POSTE actif (ports 8001, 8002, ...), le serveur de
+Démarre la démo ARGOS : un serveur PAR POSTE actif (ports 8001, 8002, ...), le serveur de
 la cellule C3 (port 8000, celui que l'interface appelle) et l'interface argos-ui (5173),
 chacun dans sa fenêtre, puis ouvre le navigateur.
 
@@ -142,7 +142,7 @@ function Start-Server([string]$title, [string]$dir, [hashtable]$vars, [string]$e
         $sets = ($vars.Keys | ForEach-Object { "`$env:$_ = '$($vars[$_])'" }) -join '; '
         Start-Process powershell -WorkingDirectory $dir -ArgumentList @(
             "-NoExit", "-Command",
-            "`$Host.UI.RawUI.WindowTitle = 'HOVIS - $title'; $sets; & '$exe' $($arguments -join ' ')"
+            "`$Host.UI.RawUI.WindowTitle = 'ARGOS - $title'; $sets; & '$exe' $($arguments -join ' ')"
         )
     }
 }

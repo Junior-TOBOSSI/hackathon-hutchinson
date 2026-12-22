@@ -3,7 +3,7 @@ import { Icon, ICONS } from '../../components/ui';
 import './ui.css';
 
 /* Petits composants partagés par les sections AI Leader (Datasets, Training Factory),
-   construits sur le thème HOVIS existant : aucune nouvelle bibliothèque. */
+   construits sur le thème ARGOS existant : aucune nouvelle bibliothèque. */
 
 export type IconName = keyof typeof ICONS;
 
@@ -33,7 +33,7 @@ export function SearchField({ value, onChange, placeholder, label }: { value: st
   );
 }
 
-/** Sélecteur HOVIS (select natif pour l'accessibilité, apparence harmonisée). */
+/** Sélecteur ARGOS (select natif pour l'accessibilité, apparence harmonisée). */
 export function SelectField({ value, onChange, options, label, icon = 'filter', allLabel }: {
   value: string; onChange: (v: string) => void; options: [string, string][]; label: string; icon?: 'filter' | 'sort' | 'none'; allLabel?: string;
 }) {

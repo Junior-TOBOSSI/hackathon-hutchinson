@@ -18,7 +18,7 @@ export const decisionOf = (version: VersionStatus) =>
   version.version.tags.argos_approval === 'approved' ? 'approved'
     : version.version.tags.argos_approval === 'rejected' ? 'rejected' : 'pending';
 
-/** All counts are scoped to configured HOVIS models whose UC status was read successfully. */
+/** All counts are scoped to configured ARGOS models whose UC status was read successfully. */
 export function modelCatalog(models: ManagedModel[], statuses: ModelStatus[]): ModelRow[] {
   return models.map((model) => {
     const status = statuses.find((item) => item.model_id === model.id) ?? null;

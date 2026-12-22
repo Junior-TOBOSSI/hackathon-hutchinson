@@ -174,10 +174,10 @@ Exemple d'événement produit (`GET /events?use_case=workstation`) :
    ```
 
 5. **Vérifier** : `pytest tests/test_contract.py usecases/workstation/tests`. Le test de contrat doit passer en local, **avec vos poids**. Adaptez `tests/test_workstation.py`, qui teste le faux analyseur.
-6. **Relancer la démo** : `docker compose restart api`, ou `python -m visionhub.demo`.
+6. **Relancer la démo** : `.\demo\start.ps1` (démo complète), ou `docker compose restart api` (API d'inférence seule).
 
 ## Points d'attention
-- **Définition de « mal placé »** : zone de référence par objet (boîte normalisée dans `config.yaml`) et tolérance. C'est à décider avec l'équipe et à noter dans `AGENTS.md`.
+- **Définition de « mal placé »** : zone de référence par objet (boîte normalisée dans `config.yaml`) et tolérance. C'est à décider avec l'exploitation et à documenter dans ce README.
 - **Boîtes normalisées** : divisez les coordonnées en pixels par la largeur et la hauteur de l'image.
 - Ultralytics installe `opencv-python`, qui peut entrer en conflit avec `opencv-python-headless`. En cas d'erreur à l'import de `cv2` : `pip uninstall -y opencv-python opencv-python-headless && pip install opencv-python-headless`.
 - Ultralytics peut **télécharger des poids automatiquement** (par exemple `yolov8n.pt`). Téléchargez-les une fois, à la main, dans `data/models/`, puis pointez dessus.

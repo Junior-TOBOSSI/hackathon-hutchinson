@@ -67,7 +67,7 @@ export default function Operateur({ consultStationId }: { consultStationId?: str
   return (
     <div className="screen" style={{ background: ko || envIssues.length ? 'var(--red-tint)' : 'var(--op-bg)' }}>
       <TopBar
-        // Démo : un clic sur le logo HOVIS démarre ou relance la simulation (mode live).
+        // Démo : un clic sur le logo ARGOS démarre ou relance la simulation (mode live).
         onLogoClick={!USE_MOCK && !consult ? restartDemo : undefined}
         title={`POSTE ${live.stationId}`}
         sub={`Presse injection · ${live.product}`}

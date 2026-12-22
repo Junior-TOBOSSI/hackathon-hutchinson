@@ -1,4 +1,4 @@
-"""Safety result -> HOVIS station issues (argos-ui StationIssue format)."""
+"""Safety result -> ARGOS station issues (argos-ui StationIssue format)."""
 
 from datetime import UTC, datetime, timedelta
 

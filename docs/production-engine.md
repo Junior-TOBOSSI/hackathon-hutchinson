@@ -80,7 +80,7 @@ Tout dénominateur nul donne `null` (absence de donnée ≠ 0 %). Horodatage UTC
 - Historique **append-only** (`GET .../corrections`) ; prédiction et erreur initiales intactes.
 - Pas de validation superviseur imposée (règle à confirmer avec Hutchinson).
 
-> ⚠️ **Coexistence avec le socle historique.** `POST /events/{id}/feedback` et la file « À vérifier » du dashboard Streamlit **ne modifient pas les pièces**. Les événements des cycles (`frame_id = cycle:<poste>:<cycle>`) y apparaissent, mais **ne les corrigez pas depuis le dashboard** : utilisez exclusivement `/production/parts/{id}/corrections`.
+> ⚠️ **Coexistence avec le socle historique.** `POST /events/{id}/feedback` et la file « À vérifier » de l'ancien tableau de bord **ne modifient pas les pièces**. Les événements des cycles (`frame_id = cycle:<poste>:<cycle>`) y apparaissent, mais **ne les corrigez pas depuis le dashboard** : utilisez exclusivement `/production/parts/{id}/corrections`.
 
 ## Endpoints
 

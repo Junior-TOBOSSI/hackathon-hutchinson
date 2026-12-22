@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Démarre la démo HOVIS : un serveur PAR POSTE actif (ports 8001...), le serveur de la
+# Démarre la démo ARGOS : un serveur PAR POSTE actif (ports 8001...), le serveur de la
 # cellule C3 (port 8000) et l'interface argos-ui (port 5173).
 #
 #   ./demo/start.sh               # 1 poste actif (C3·P06), les 5 autres sans activité

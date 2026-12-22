@@ -22,7 +22,7 @@ Conventions (positive class = NOK, consistent with the group's metriques.json):
   ``type_defaut`` (same columns as the group's confusion matrix); precision, recall, F1 per class
   and ``accuracy_class`` = diagonal / n. For the binary kit, accuracy_class == accuracy.
 
-Standard library only: it runs inside the Databricks job and in the HOVIS gateway.
+Standard library only: it runs inside the Databricks job and in the ARGOS gateway.
 """
 
 from __future__ import annotations

@@ -11,7 +11,7 @@ needed) finds phones. A phone close to a hand, a gloved hand or a head counts as
 (red); a phone far from everybody (lying on the bench) is only shown (orange) - that case
 belongs to the workstation use case. --no-phone turns it off.
 
-Privacy (GDPR, AGENTS.md rule "never store or display a face"):
+Privacy (GDPR, project rule "never store or display a face"):
 - faces are pixelated BEFORE anything is drawn or shown;
 - face and head boxes are hidden even with a low confidence (PRIVACY_CONF), lower than the
   display threshold: when in doubt, we hide;

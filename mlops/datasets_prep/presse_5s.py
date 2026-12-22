@@ -13,7 +13,7 @@
 - proposes a source-grouped split and writes, under <ARGOS_MLOPS_HOME>/prep/presse-5s/v1/:
   images/<split>/<label>/<file>, plan.json (sha256, label, split, source, notes), REVIEW.md.
 
-`import` replays plan.json through the HOVIS dataset API (family creation, first draft,
+`import` replays plan.json through the ARGOS dataset API (family creation, first draft,
 bounded imports per label/split, publication of `v1`): no parallel storage, same guarantees
 (SHA-256, immutable version, manifest written last). It refuses to run without the flag.
 """
@@ -130,7 +130,7 @@ def prepare(zip_path: Path) -> int:
     review = [
         "# presse-5s v1 — human review before any transfer",
         "",
-        "Open the images LOCALLY (this folder). HOVIS never displays them before this review.",
+        "Open the images LOCALLY (this folder). ARGOS never displays them before this review.",
         "",
         "Check on EVERY image: no real face or identifiable person, no confidential information "
         "(logos, documents, screens, plates), synthetic provenance plausible.",

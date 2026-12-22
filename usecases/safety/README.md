@@ -95,7 +95,7 @@ Exemple d'événement produit (`GET /events?use_case=safety`) :
    ```
 
 5. **Vérifier** : `pytest tests/test_contract.py usecases/safety/tests`. Le test de contrat doit passer en local, **avec vos poids**. Adaptez `tests/test_safety.py`, qui teste le faux analyseur. Gardez `test_no_identity_fields_in_contract`.
-6. **Relancer la démo** : `docker compose restart api`, ou `python -m visionhub.demo`.
+6. **Relancer la démo** : `.\demo\start.ps1` (démo complète), ou `docker compose restart api` (API d'inférence seule).
 
 ## Points d'attention
 - **Ne jamais** sauvegarder de recadrage de personne ou de visage, même pour déboguer. Ne publiez aucune image de personne.

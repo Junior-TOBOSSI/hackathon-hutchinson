@@ -1,4 +1,4 @@
-"""HOVIS demo: the server of ONE station (one per active station, like one edge PC each).
+"""ARGOS demo: the server of ONE station (one per active station, like one edge PC each).
 
     STATION_ID="C3·P06" PROFILE=0 PORT=8001 python -m uvicorn demo.station_server:app --port 8001
     # normally started by demo/start.ps1 (one window per station), behind demo/cell_server.py
@@ -411,7 +411,7 @@ def issues_of(s: dict, now: str) -> tuple[list[dict], bool]:
 
 # ------------------------------------------------------------------ app
 
-app = FastAPI(title=f"HOVIS station {STATION}")
+app = FastAPI(title=f"ARGOS station {STATION}")
 safety: dict = {"on": False}
 
 

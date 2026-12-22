@@ -1,11 +1,11 @@
 /*
- * Charte HOVIS : Marine HOVIS #0B1F3F, Rouge Signal #C8102E, Blanc #FFFFFF.
+ * Charte ARGOS : Marine ARGOS #0B1F3F, Rouge Signal #C8102E, Blanc #FFFFFF.
  * Le marine porte l'identité et les actions ; le rouge est réservé aux alertes.
  * Le vert et l'ambre restent pour les états "conforme" / "à vérifier" (sens métier).
  */
 :root {
   /* Marques */
-  --navy: #0b1f3f;          /* Marine HOVIS */
+  --navy: #0b1f3f;          /* Marine ARGOS */
   --navy-2: #16305a;        /* surfaces sur fond marine */
   --navy-line: #2a4068;     /* séparateurs sur fond marine */
   --on-navy-muted: #a7b6cf; /* texte secondaire sur fond marine */

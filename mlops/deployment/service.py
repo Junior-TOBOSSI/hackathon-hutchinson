@@ -57,7 +57,7 @@ class LifecycleService:
 
     def _target(self, model_id: str, endpoint: str) -> None:
         if model_id not in self.targets:
-            raise LifecycleError("model is not managed by HOVIS", 404)
+            raise LifecycleError("model is not managed by ARGOS", 404)
         if endpoint not in self.allowed_endpoints or self.targets[model_id] != endpoint:
             raise LifecycleError("endpoint is outside the authorized deployment scope", 403)
 

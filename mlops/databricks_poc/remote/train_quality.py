@@ -57,7 +57,7 @@ def parse_args() -> argparse.Namespace:
         "job-run-id",
     ):
         parser.add_argument(f"--{name}", required=True)
-    parser.add_argument("--request-id", default="", help="HOVIS launch request (exact link)")
+    parser.add_argument("--request-id", default="", help="ARGOS launch request (exact link)")
     args = parser.parse_args()
     # A dynamic value reference not resolved by Databricks must never be stored as an id.
     for name in ("job_id", "job_run_id", "request_id"):

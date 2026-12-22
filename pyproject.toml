@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "visionhub"
 version = "0.1.0"
-description = "Multi-model industrial vision platform (ESIGELEC x Hutchinson hackathon)"
+description = "ARGOS: industrial vision at the workstation (quality, 5S workstation, PPE) and MLOps"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -21,12 +21,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dashboard = ["streamlit>=1.37"]
 dev = ["pytest>=8.0", "ruff>=0.4"]
-# Heavy model dependencies: NOT installed by default, the demo never needs them.
-quality = ["anomalib>=1.1"]
-workstation = ["ultralytics>=8.2"]
-safety = ["ultralytics>=8.2"]
+# Model dependencies (Ultralytics: torch, YOLO). Versions used and tested: see README.
+quality = ["ultralytics>=8.4"]
+workstation = ["ultralytics>=8.4"]
+safety = ["ultralytics>=8.4"]
 
 [tool.setuptools.packages.find]
 include = ["visionhub*", "usecases*"]

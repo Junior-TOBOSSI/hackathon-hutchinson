@@ -134,7 +134,7 @@ export default function OverviewPage() {
   );
 }
 
-/* Mockup KPI card: icon on top, label, value, hint (HOVIS colours). */
+/* Mockup KPI card: icon on top, label, value, hint (ARGOS colours). */
 const NEURONS = 'M5 6a2 2 0 1 0 0 .01 M5 18a2 2 0 1 0 0 .01 M12 4a2 2 0 1 0 0 .01 M12 12a2 2 0 1 0 0 .01 M12 20a2 2 0 1 0 0 .01 M19 9a2 2 0 1 0 0 .01 M19 15a2 2 0 1 0 0 .01 M7 6.5l3 -2 M7 6.5l3 5 M7 17.5l3 -5 M7 17.5l3 2 M14 4.5l3 4 M14 12l3 -2.5 M14 12l3 2.5 M14 19.5l3 -4';
 const PLAY_FILLED = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M10 8.5v7l6-3.5z';
 

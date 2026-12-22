@@ -1,19 +1,19 @@
-# Livraison Safety pour l'intégration HOVIS
+# Livraison Safety pour l'intégration ARGOS
 
-> Pour l'équipe d'intégration (RUN). Ce paquet contient tout ce qu'il faut pour brancher le vrai modèle Safety (EPI et téléphone) dans HOVIS. Le travail est sur la branche `EPI`, uniquement dans `usecases/safety/` : **ne pas fusionner la branche telle quelle** (elle part d'un ancien `main`), reprendre les fichiers listés ci-dessous.
+> Pour l'équipe d'intégration (RUN). Ce paquet contient tout ce qu'il faut pour brancher le vrai modèle Safety (EPI et téléphone) dans ARGOS. Le travail est sur la branche `EPI`, uniquement dans `usecases/safety/` : **ne pas fusionner la branche telle quelle** (elle part d'un ancien `main`), reprendre les fichiers listés ci-dessous.
 
 ## 1. Ce qui est livré
 
 | Fichier | Rôle |
 |---|---|
 | `usecases/safety/yolo_analyzer.py` | Analyseur réel `YoloSafetyAnalyzer` (interface `Analyzer`, contrat `SafetyDetails` respecté) |
-| `usecases/safety/hovis.py` | Traduction d'un résultat Safety en problèmes HOVIS (`StationIssue` d'argos-ui) |
+| `usecases/safety/hovis.py` | Traduction d'un résultat Safety en problèmes ARGOS (`StationIssue` d'argos-ui) |
 | `usecases/safety/config.yaml` | Réglages (modèles, EPI obligatoires, seuils, lissage). Le faux analyseur reste par défaut |
 | `usecases/safety/tests/test_yolo_logic.py` | 21 tests des règles métier, sans modèle |
-| `usecases/safety/tests/test_hovis.py` | 17 tests de la traduction vers HOVIS |
+| `usecases/safety/tests/test_hovis.py` | 17 tests de la traduction vers ARGOS |
 | `usecases/safety/notebooks/` | Préparation des données, entraînement, évaluation, aperçu webcam (outils, hors plateforme) |
 | `usecases/safety/notebooks/hovis_demo.py` | Démo locale : webcam + vrai modèle -> écran opérateur argos-ui (flux vidéo floutée, production simulée) |
-| `usecases/safety/AGENTS.md` | Décisions prises et questions ouvertes |
+| `archive/notes-equipe/usecases/safety/AGENTS.md` | Journal du groupe : décisions prises et questions ouvertes |
 
 Les tests de contrat (`tests/test_contract.py`) passent avec le faux analyseur et avec le vrai.
 
@@ -45,7 +45,7 @@ Dépendance : `pip install -e ".[safety]"` (Ultralytics). Fonctionnement 100 % l
 
 Mesures : ~80 ms par image sur un ordinateur portable (modèle EPI + téléphone).
 
-## 4. Afficher les problèmes dans HOVIS
+## 4. Afficher les problèmes dans ARGOS
 
 argos-ui attend, dans `StationLive.issues`, des objets `StationIssue` (`argos-ui/src/api/types.ts`). À l'endroit où `StationLive` est construit pour un poste :
 
@@ -66,7 +66,7 @@ Exemple de sortie :
  "label": "Gants absents", "instruction": "Mettez vos gants", "since": "2026-11-27T08:00:00+00:00"}
 ```
 
-| Résultat de l'analyseur | Problème HOVIS |
+| Résultat de l'analyseur | Problème ARGOS |
 |---|---|
 | casque `absent` | `SECURITE_EPI` · Casque absent · Mettez votre casque |
 | lunettes `absent` | `SECURITE_EPI` · Lunettes absentes · Mettez vos lunettes |
@@ -90,7 +90,7 @@ station_live["checks"].update(station_checks(station_live["issues"]))
 
 **Délai d'affichage et anti-spam** : l'analyse prend ~0,1 s par image et le lissage ~0,5 s (à 4 images/s). argos-ui interroge le serveur toutes les **2 s**, volontairement, pour ne pas faire clignoter les alertes : on garde ce réglage. L'image caméra peut être un flux MJPEG (adresse fixe dans `frontSnapshotUrl`), fluide quel que soit ce rafraîchissement. Délai total d'une alerte : 1 à 3 s.
 
-**Image affichée (si HOVIS montre la caméra)** : pixelliser les visages **avant** tout encodage, avec `analyzer.last_privacy` (visages, têtes, personnes dès 0,10 de confiance) et non `last_detections` (0,25, réservé aux règles). Aucune image ne doit être enregistrée.
+**Image affichée (si ARGOS montre la caméra)** : pixelliser les visages **avant** tout encodage, avec `analyzer.last_privacy` (visages, têtes, personnes dès 0,10 de confiance) et non `last_detections` (0,25, réservé aux règles). Aucune image ne doit être enregistrée.
 
 ## 4 bis. Écran opérateur (argos-ui) : patch proposé
 
@@ -125,7 +125,7 @@ Côté serveur, la démo `notebooks/hovis_demo.py` fournit ces routes, et aussi 
 
 ## 6. Demandes à l'intégration
 
-1. **Contrat** : ajouter `shoes: PPEState = PPEState.UNCERTAIN` à `PersonPPE` (`visionhub/contracts.py`). Rétrocompatible. Tant que ce n'est pas fait, les chaussures comptent dans le score et **s'affichent dans HOVIS** (via `person_states=analyzer.last_states`), mais ne sont pas enregistrées par le Core.
+1. **Contrat** : ajouter `shoes: PPEState = PPEState.UNCERTAIN` à `PersonPPE` (`visionhub/contracts.py`). Rétrocompatible. Tant que ce n'est pas fait, les chaussures comptent dans le score et **s'affichent dans ARGOS** (via `person_states=analyzer.last_states`), mais ne sont pas enregistrées par le Core.
 2. **Téléphone** : la branche `detection-telephone` contient un autre modèle de téléphone. Décider lequel garder pour éviter deux détections concurrentes. Le téléphone posé sur le poste relève normalement du groupe Workstation : se mettre d'accord pour ne pas le signaler deux fois.
 3. **Remontée au Core** : vérifier que les inférences Safety continues sont bien transmises (point ouvert du document de passation, section 16).
 

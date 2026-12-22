@@ -31,7 +31,7 @@ import yaml
 from ultralytics import YOLO
 from ultralytics.utils import SETTINGS
 
-SETTINGS.update({"sync": False})  # no Ultralytics telemetry (AGENTS.md: nothing leaves)
+SETTINGS.update({"sync": False})  # no Ultralytics telemetry (rule: nothing leaves the site)
 
 
 def absolute_data_yaml(data: Path) -> Path:
